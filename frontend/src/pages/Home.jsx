@@ -1,0 +1,233 @@
+import React, { useEffect, useState } from 'react'
+import PublicLayout from '../components/PublicLayout'
+import heroBg from "../assets/bg-image1.jpg";
+import { Link, useNavigate } from 'react-router-dom';
+import {
+    ShoppingCart, CircleOff, Ban
+} from "lucide-react";
+
+const Home = () => {
+    const navigate = useNavigate();
+    const [search, setSearch] = useState('');
+    const [foods, setFoods] = useState([])
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        if (search.trim()) {
+            navigate(`/search?q=${search}`);
+        }
+    };
+
+    useEffect(() => {
+        fetch(`http://127.0.0.1:8000/api/random_foods`)
+            .then(res => res.json())
+            .then(data => {
+                setFoods(data)
+            })
+    }, [])
+
+    return (
+        <PublicLayout>
+            {/* HERO SECTION */}
+            <section
+                className="relative min-h-screen bg-cover bg-center flex items-center justify-center"
+                style={{
+                    backgroundImage: `url(${heroBg})`,
+                }}
+            >
+
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 bg-black/40"></div>
+
+                {/* Hero Content */}
+                <div className="relative z-10 text-center px-6 max-w-4xl">
+
+                    <h1 className="text-white text-4xl md:text-6xl font-extrabold leading-tight">
+                        Delicious Food <br />
+                        Delivered To Your Door
+                    </h1>
+
+                    <p className="text-gray-200 text-lg md:text-2xl mt-6 leading-relaxed">
+                        Order your favorite meals from top restaurants near you.
+                        Fresh ingredients and lightning fast delivery.
+                    </p>
+
+                    {/* Search Bar */}
+                    <form onSubmit={handleSearch} className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+
+                        <input
+                            type="text" value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search food or restaurants..."
+                            className="w-full sm:w-[500px] px-6 py-4 rounded-2xl outline-none text-gray-700 border-2 border-white shadow-xl"
+                        />
+
+                        <button type='submit' className="bg-red-500 hover:bg-red-600 text-white px-8 py-4 rounded-2xl font-semibold transition duration-300">
+                            Search
+                        </button>
+
+                    </form>
+
+                    {/* Buttons */}
+                    <div className="mt-8 flex flex-wrap justify-center gap-4">
+
+                        <button className="bg-white text-red-500 hover:bg-red-500 hover:text-white px-6 py-3 rounded-xl font-semibold transition duration-300">
+                            Order Now
+                        </button>
+
+                        <button className="border-2 border-white text-white hover:bg-white hover:text-red-500 px-6 py-3 rounded-xl font-semibold transition duration-300">
+                            Explore Menu
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {/* FEATURED MENU */}
+            <section className="bg-gray-50 py-20">
+
+                <div className="max-w-7xl mx-auto px-6">
+
+                    {/* Heading */}
+                    <div className="text-center mb-14">
+
+                        <h2 className="text-4xl font-extrabold text-gray-800">
+                            Popular Dishes
+                        </h2>
+
+                        <p className="text-gray-500 mt-4 text-lg">
+                            Delicious meals loved by thousands of customers
+                        </p>
+
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {foods.length === 0 ? (
+                            <div className="col-span-full text-center py-20">
+
+                                <h2 className="text-3xl font-bold text-gray-700">
+                                    No Item Found
+                                </h2>
+
+                                <p className="text-gray-500 mt-3">
+                                    Try searching for another food item.
+                                </p>
+
+                            </div>
+
+                        ) : (
+                            foods.map((food) => (
+
+                                <Link
+                                    to={`/food/${food.id}`}
+                                    key={food.id}
+                                    className="bg-white rounded-3xl shadow-md overflow-hidden hover:shadow-2xl transition duration-300 group"
+                                >
+
+                                    {/* Image */}
+                                    <div className="overflow-hidden">
+
+                                        <img
+                                            src={`http://127.0.0.1:8000${food.image}`}
+                                            alt={food.item_name}
+                                            className="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
+                                        />
+
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="p-5">
+
+                                        {/* Name */}
+                                        <h3 className="text-2xl font-bold text-gray-800">
+                                            {food.item_name}
+                                        </h3>
+                                        <p className='text-sm '>{food.item_description?.slice(0, 30)}...</p>
+
+                                        {/* Rating + Time
+                                        <div className="flex items-center justify-between mt-4">
+
+                                            <div className="flex items-center gap-1 text-yellow-500 font-semibold">
+
+                                                <Star size={18} fill="currentColor" />
+                                                {food.rating}
+
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-gray-500 text-sm">
+
+                                                <Clock3 size={16} />
+                                                {food.time}
+
+                                            </div>
+
+                                        </div> */}
+
+                                        {/* Bottom */}
+                                        <div className="flex items-center justify-between mt-6">
+
+                                            <span className="text-2xl font-extrabold text-red-500">
+                                                ₹{food.item_price}
+                                            </span>
+                                            {food.is_available ? (<button className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl transition duration-300">
+
+                                                <ShoppingCart size={18} />
+                                                Order Now
+
+                                            </button>
+                                            ) : (
+                                                <button
+                                                    disabled
+                                                    className="flex items-center gap-2 bg-gray-400 text-white px-4 py-2 rounded-xl cursor-not-allowed opacity-80"
+                                                >
+                                                    <Ban size={18} />
+                                                    Unavailable
+                                                </button>
+                                            )}
+
+
+                                        </div>
+
+                                    </div>
+
+                                </Link>
+                            ))
+
+                        )}
+
+
+
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </PublicLayout>
+    )
+}
+
+export default Home;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

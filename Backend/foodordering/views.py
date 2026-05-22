@@ -1,0 +1,123 @@
+from django.shortcuts import render
+from rest_framework.views import APIView
+from rest_framework.decorators import parser_classes
+from django.contrib.auth import authenticate
+from rest_framework.response import Response
+from rest_framework import status
+from .models import *
+from .serializers import *
+from rest_framework.parsers import MultiPartParser, FormParser
+import random
+from django.shortcuts import get_object_or_404
+
+# Create your views here.
+class AdminLoginAPI(APIView):
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+
+        user = authenticate(username=username, password=password)
+
+        if user is not None and user.is_staff:
+            return Response({"message":"Login Successful", "username":username}, status=status.HTTP_200_OK)
+        return Response({"message":"Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class AddCategory(APIView):
+    def post(self, request):
+        category_name = request.data.get('category_name')
+
+        if not category_name:
+            return Response(
+                {"message": "Category name is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        Category.objects.create(category_name=category_name)
+
+        return Response({"message":"Category Added Successfully", }, status=status.HTTP_201_CREATED)
+    
+    def get(self, request):
+        categories = Category.objects.all()
+        serializers = CategorySerializer(categories, many=True)
+
+        return Response(serializers.data, status=status.HTTP_200_OK)
+
+
+@parser_classes([MultiPartParser, FormParser])   
+class AddFoodItem(APIView):
+    def post(self, request):
+        serializer = FoodSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Food item has been added"}, status=status.HTTP_201_CREATED)
+
+        return Response({"message":"Something went wrong"},status=status.HTTP_400_BAD_REQUEST)
+    
+    
+    def get(self, request):
+        foods = Food.objects.all()
+        serializers = FoodSerializer(foods, many=True)
+
+        return Response(serializers.data, status=status.HTTP_200_OK)
+
+
+class FoodSearch(APIView):
+    def get(self, request):
+        query = request.GET.get('q', '').strip()
+        foods = Food.objects.filter(item_name__icontains=query)
+        serializers = FoodSerializer(foods, many=True)
+        return Response(serializers.data, status=status.HTTP_200_OK)
+    
+
+class RandomFoodDisplay(APIView):
+    def get(self, request):
+        foods = list(Food.objects.all())
+        random.shuffle(foods)
+        limited_foods = foods[0:9]
+        serializer = FoodSerializer(limited_foods, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+
+from django.contrib.auth.hashers import make_password, check_password
+
+class RegisterUser(APIView):
+    def post(self, request):
+        first_name = request.data.get('first_name')
+        last_name = request.data.get('last_name')
+        email = request.data.get('email')
+        password = request.data.get('password')
+
+        if User.objects.filter(email=email).exists():
+            return Response({"message": "Email already registered"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        User.objects.create(first_name=first_name, last_name=last_name, email=email, password=make_password(password))
+        return Response({"message": "User Registered successfully"}, status=status.HTTP_201_CREATED)
+    
+
+class LoginUser(APIView):
+    def post(self, request):
+        email = request.data.get('email')
+        password = request.data.get('password')
+
+        try:
+            user = User.objects.get(email=email)
+
+            if check_password(password, user.password):
+                return Response({"message": "Login successfully!", "userId":user.id, "userName":f"{user.first_name} {user.last_name}"}, status=status.HTTP_200_OK)
+            else:
+                return Response({"message": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+        except User.DoesNotExist:           
+            return Response({"message": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class FoodDetail(APIView):
+    def get(self, request, id):
+        food = get_object_or_404(Food, id=id)
+        serializer = FoodSerializer(food)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+
+
+        
