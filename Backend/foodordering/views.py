@@ -116,6 +116,64 @@ class FoodDetail(APIView):
         food = get_object_or_404(Food, id=id)
         serializer = FoodSerializer(food)
         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+
+class AddToCart(APIView):
+    def post(self, request):
+        user_id = request.data.get('userId')
+        food_id = request.data.get('foodId')
+        try:
+            user = User.objects.get(id=user_id)
+            food = Food.objects.get(id=food_id)
+
+            
+            order, created = Order.objects.get_or_create(
+                user=user,
+                food=food,
+                is_order_placed=False,
+                defaults = {'quantity':1}
+            )
+
+            if not created:
+                order.quantity += 1
+                order.save()
+
+            return Response({"message": "Food added to Cart successfully"}, status=status.HTTP_200_OK)
+        except:           
+            return Response({"message": "Something went wrong!"}, status=status.HTTP_400_BAD_REQUEST)
+        
+
+class GetCartItems(APIView):
+    def get(self, request, user_id):
+        orders = Order.objects.filter(user_id=user_id, is_order_placed=False).select_related('food')
+        serializer = CartOrderSerializer(orders, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+
+class UpdateCartQuantity(APIView):
+    def put(self, request):
+        order_id = request.data.get('orderId')
+        quantity = request.data.get('newQty')
+        try:
+            order = Order.objects.get(id=order_id, is_order_placed=False)
+            order.quantity = quantity
+            order.save()
+
+            return Response({"message": "Quantity updated successfully"}, status=status.HTTP_200_OK)
+        except:           
+            return Response({"message": "Something went wrong!"}, status=status.HTTP_404_NOT_FOUND)
+        
+class DeleteCartItem(APIView):
+    def delete(self, request, id):
+        try:
+            order = Order.objects.get(id=id, is_order_placed=False)
+            order.delete()
+
+            return Response({"message": "Item deleted from Cart"}, status=status.HTTP_200_OK)
+        except Exception as e:
+            print(e)           
+            return Response({"message": "Something went wrong!"}, status=status.HTTP_404_NOT_FOUND)
+
 
 
 

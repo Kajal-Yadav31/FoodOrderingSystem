@@ -13,3 +13,11 @@ class FoodSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = ['id', 'category', 'category_name', 'item_name', 'item_price', 'item_description', 'image', 'item_quantity', 'is_available']
+
+
+class CartOrderSerializer(serializers.ModelSerializer):
+    food = FoodSerializer()
+
+    class Meta:
+        model = Order
+        fields = ['id', 'food', 'quantity']
