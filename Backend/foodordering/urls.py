@@ -19,5 +19,9 @@ urlpatterns = [
     path('cart/<int:user_id>/', GetCartItems.as_view(), name="get-cart-items"),
     path('cart-update_quantity/', UpdateCartQuantity.as_view(), name="cart-update_quantity"),
     path('cart-remove/<int:id>/', DeleteCartItem.as_view(), name="cart-remove/"),
-    
+    path('place_order/', PlaceOrder.as_view(), name="place_order"),
+    path('orders/<int:user_id>/', UserOrders.as_view(), name="user_orders"),
+    path('orders/by_order_number/<str:order_number>/', OrderByOrderNumber.as_view(), name="view-ordersdetails"),
+    path('invoice/<str:order_number>/', get_invoice, name="get-invoice"),
+
 ]

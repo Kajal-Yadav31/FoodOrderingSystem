@@ -21,3 +21,42 @@ class CartOrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = ['id', 'food', 'quantity']
+
+
+class MyOrdersListSerializers(serializers.ModelSerializer):
+    order_final_status = serializers.SerializerMethodField()
+
+    def get_order_final_status(self, obj):
+        return obj.order_final_status or "Waiting for Restaurant confirmation"
+    
+    class Meta:
+        model = OrderAddress
+        fields = ['order_number', 'order_time', 'order_final_status']
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    food = FoodSerializer()
+    payment_mode = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = [
+            'food',
+            'quantity',
+            'full_name',
+            'phone_number',
+            'delivery_address',
+            'created_at',
+            'status',
+            'payment_mode',
+        ]
+    def get_payment_mode(self, obj):
+
+        payment = PaymentDetail.objects.filter(
+            order_number=obj.order_number
+        ).first()
+
+        if payment:
+            return payment.payment_mode
+
+        return "cod"
