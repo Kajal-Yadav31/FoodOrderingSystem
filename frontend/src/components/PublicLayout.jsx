@@ -109,7 +109,7 @@ const PublicLayout = ({ children }) => {
 
                                     <li className="group relative">
                                         <Link
-                                            to="/orders"
+                                            to="/my-orders"
                                             className="flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
                                         >
                                             <ClipboardList size={18} />
@@ -215,7 +215,7 @@ const PublicLayout = ({ children }) => {
                                             </Link>
 
                                             <Link
-                                                to="/orders"
+                                                to="/my-orders"
                                                 className="flex items-center gap-3 px-5 py-4 hover:bg-red-50 transition"
                                             >
                                                 <ClipboardList size={18} />
@@ -295,7 +295,7 @@ const PublicLayout = ({ children }) => {
                                     </Link>
 
                                     <Link
-                                        to="/orders"
+                                        to="/my-orders"
                                         className="flex items-center gap-3 text-gray-700 font-semibold hover:text-red-600 transition"
                                     >
                                         <ClipboardList size={20} />

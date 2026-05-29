@@ -6,26 +6,60 @@ import {
     Heart,
     Star,
     Minus,
-    Plus
+    Plus,
+    Ban
 } from "lucide-react";
+import { toast } from 'react-toastify';
+
 
 const FoodDetail = () => {
     const navigate = useNavigate();
     const userId = localStorage.getItem('userId');
-    const [food, setFood] = useState([]);
+    const [food, setFood] = useState(null);
     const { id } = useParams();
     const [quantity, setQuantity] = useState(1);
 
 
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/foods/${id}`)
+        fetch(`http://127.0.0.1:8000/api/foods/${id}/`)
             .then(res => res.json())
             .then(data => {
                 setFood(data)
             })
             .catch(error => console.log(error));
     }, [id])
+
+    const handleAddToCart = async () => {
+        if (!userId) {
+            navigate('/login')
+        }
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/cart-add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: userId,
+                    foodId: food.id
+                })
+            })
+            const result = await response.json();
+
+            if (response.status === 200) {
+                toast.success(result.message || 'Item added to cart');
+                setTimeout(() => {
+                    navigate('/cart');
+                }, 2000);
+            }
+            else {
+                toast.error(result.message || 'Something went wrong');
+            }
+        }
+        catch (error) {
+            console.error(error);
+            toast.error("Error connecting to server")
+        }
+    }
 
     if (!food) {
         return (
@@ -95,47 +129,28 @@ const FoodDetail = () => {
                                 {food.item_description}
                             </p>
 
-                            {/* Quantity */}
-                            <div className="flex items-center gap-5 mt-10">
-
-                                <div className="flex items-center border rounded-2xl overflow-hidden">
-
-                                    <button
-                                        onClick={() =>
-                                            quantity > 1 &&
-                                            setQuantity(quantity - 1)
-                                        }
-                                        className="px-5 py-3 bg-gray-100 hover:bg-gray-200"
-                                    >
-                                        <Minus size={20} />
-                                    </button>
-
-                                    <span className="px-8 font-bold text-lg">
-                                        {quantity}
-                                    </span>
-
-                                    <button
-                                        onClick={() =>
-                                            setQuantity(quantity + 1)
-                                        }
-                                        className="px-5 py-3 bg-gray-100 hover:bg-gray-200"
-                                    >
-                                        <Plus size={20} />
-                                    </button>
-
-                                </div>
-
-                            </div>
 
                             {/* Buttons */}
                             <div className="flex flex-wrap gap-5 mt-10">
 
-                                <button className="flex items-center gap-3 bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl font-bold text-lg transition duration-300 shadow-lg">
+                                {food.is_available ? (<button onClick={handleAddToCart} className="flex items-center gap-3 bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl font-bold text-lg transition duration-300 shadow-lg">
 
                                     <ShoppingCart size={22} />
                                     Add To Cart
 
                                 </button>
+                                ) : (
+                                    <button
+                                        disabled
+                                        className="flex items-center gap-2 bg-gray-400 text-white px-4 py-2 rounded-xl cursor-not-allowed opacity-80"
+                                    >
+                                        <Ban size={18} />
+                                        Unavailable
+                                    </button>
+                                )}
+
+
+
 
                                 <button className="flex items-center gap-3 border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white px-10 py-4 rounded-2xl font-bold text-lg transition duration-300">
 

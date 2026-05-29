@@ -12,6 +12,10 @@ import SearchPage from "./pages/SearchPage";
 import Register from "./components/Register";
 import Login from "./components/Login";
 import FoodDetail from "./pages/FoodDetail";
+import Cart from "./pages/Cart";
+import PaymentsPage from "./pages/PaymentsPage";
+import MyOrders from "./pages/MyOrders";
+import OrderDetails from "./pages/OrderDetails";
 
 function App() {
 
@@ -30,6 +34,11 @@ function App() {
         <Route path="/register" element={<Register></Register>}></Route>
         <Route path="/login" element={<Login></Login>}></Route>
         <Route path="/food/:id" element={<FoodDetail></FoodDetail>}></Route>
+        <Route path="/cart" element={<Cart></Cart>}></Route>
+        <Route path="/payment" element={<PaymentsPage></PaymentsPage>}></Route>
+        <Route path="/my-orders" element={<MyOrders></MyOrders>}></Route>
+        <Route path="/order-details/:order_number" element={<OrderDetails></OrderDetails>}></Route>
+
       </Routes>
     </BrowserRouter>
   )
