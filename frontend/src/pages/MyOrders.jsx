@@ -164,15 +164,15 @@ const MyOrders = () => {
 
                                         </div>
 
-                                        {/* RIGHT */}
+
                                         <div className="flex flex-col sm:flex-row gap-4">
 
                                             {/* TRACK */}
-                                            <button
-                                                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-4 rounded-2xl font-bold transition duration-300"
+                                            <Link
+                                                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-4 rounded-2xl font-bold transition duration-300" to={`/track-order/${item.order_number}`}
                                             >
                                                 Track Order
-                                            </button>
+                                            </Link>
 
                                             {/* VIEW DETAILS */}
                                             <Link

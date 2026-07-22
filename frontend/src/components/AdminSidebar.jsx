@@ -12,7 +12,16 @@ import {
     FaList,
     FaChevronDown,
     FaChevronUp,
-} from 'react-icons/fa';
+    FaClipboardCheck,
+    FaClock,
+    FaFire,
+    FaMotorcycle,
+    FaCheckCircle,
+    FaTimesCircle,
+    FaBoxes,
+    FaFileAlt,
+    FaShoppingBag
+} from "react-icons/fa";
 
 const AdminSidebar = () => {
 
@@ -47,7 +56,7 @@ const AdminSidebar = () => {
                 </Link>
 
                 <Link
-                    to="/register-user"
+                    to="/manage-users"
                     title="Register User"
                     className="group flex items-center gap-3 p-3 rounded-xl hover:bg-rose-900 transition"
                 >
@@ -90,7 +99,7 @@ const AdminSidebar = () => {
                             title="Manage Category"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaUtensils className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Manage Category
                             </span>
@@ -131,7 +140,7 @@ const AdminSidebar = () => {
                             title="Manage Food"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaUtensils className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Manage Food Item
                             </span>
@@ -146,7 +155,7 @@ const AdminSidebar = () => {
                     className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-rose-900 transition"
                 >
                     <div className="flex items-center gap-3">
-                        <FaList className="text-xl md:text-base" />
+                        <FaShoppingBag className="text-xl md:text-base" />
                         <span className="hidden md:block">Orders</span>
                     </div>
 
@@ -158,77 +167,77 @@ const AdminSidebar = () => {
                 {openMenus.orders && (
                     <div className="ml-2 md:ml-6 flex flex-col gap-2">
                         <Link
-                            to="/add-food"
-                            title="Add Food"
+                            to="/order-not-confirmed"
+                            title="Not Confirmed"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaClock className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Not Confirmed
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/order-confirmed"
+                            title="Confirmed"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaClipboardCheck className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Confirmed
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/food-being-prepared"
+                            title="Being Prepared"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaFire className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Being Prepared
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/food-pickup"
+                            title="Food Pickup"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaMotorcycle className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Food Pickup
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/food-delivered"
+                            title="Delivered"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaCheckCircle className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Delivered
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/order-cancelled"
+                            title="Cancelled"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaTimesCircle className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 Cancelled
                             </span>
                         </Link>
 
                         <Link
-                            to="/manage-food"
-                            title="Manage Food"
+                            to="/all-orders"
+                            title="All Orders"
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-rose-900 transition"
                         >
-                            <FaList className="text-xl md:text-base" />
+                            <FaBoxes className="text-xl md:text-base" />
                             <span className="hidden md:block text-sm">
                                 All Orders
                             </span>
@@ -238,16 +247,16 @@ const AdminSidebar = () => {
 
 
                 <Link
-                    to="/search"
+                    to="/order-report"
                     title="Search"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-900 transition"
                 >
-                    <FaSearch className="text-xl md:text-base" />
+                    <FaFileAlt className="text-xl md:text-base" />
                     <span className="hidden md:block">B/w Dates Report</span>
                 </Link>
                 {/* Search */}
                 <Link
-                    to="/search"
+                    to="/search-order"
                     title="Search"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-900 transition"
                 >

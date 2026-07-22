@@ -14,6 +14,7 @@ import {
     CircleCheckBig,
     ShoppingBag,
 } from "lucide-react";
+import CancelOrderModal from '../components/CancelOrderModal';
 
 const OrderDetails = () => {
 
@@ -21,6 +22,19 @@ const OrderDetails = () => {
 
     const [orderItems, setOrderItems] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+
+    const firstOrder = orderItems[0];
+    const handleCloseModal = () => {
+        setShowCancelModal(false);
+    };
+
+    const status = (firstOrder?.order_final_status ?? "").toLowerCase();
+
+    const canCancel =
+        status === "" ||
+        status === "order confirmed" ||
+        status === "food being prepared";
 
     const navigate = useNavigate();
     const { order_number } = useParams();
@@ -60,7 +74,7 @@ const OrderDetails = () => {
     const grandTotal = subtotal + deliveryFee + taxes;
 
     // COMMON DETAILS
-    const firstOrder = orderItems[0];
+
 
     // FORMAT DATE
     const formatDate = (dateString) => {
@@ -450,13 +464,35 @@ const OrderDetails = () => {
                                         </a>
 
                                         {/* CANCEL BUTTON */}
-                                        {firstOrder.status === 'pending' && (
+                                        {firstOrder && (
+                                            <>
+                                                <CancelOrderModal show={showCancelModal}
+                                                    handleClose={handleCloseModal}
+                                                    orderNumber={order_number}
+                                                    paymentMode={firstOrder.payment_mode} />
 
-                                            <button
-                                                className="w-full bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold text-lg transition duration-300"
-                                            >
-                                                Cancel Order
-                                            </button>
+                                                {canCancel ? (<button type="button"
+                                                    onClick={() => setShowCancelModal(true)}
+                                                    className="w-full py-4 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-lg shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                                                >
+                                                    Cancel Order
+                                                </button>
+                                                ) : (<div className="w-full rounded-2xl border border-red-200 bg-red-50 p-4 text-center">
+                                                    <p className="text-red-600 font-semibold">
+                                                        Order cannot be cancelled
+                                                    </p>
+
+                                                    <p className="mt-2 text-sm text-gray-600">
+                                                        Current Status:
+                                                        <span className="font-bold ml-1">
+                                                            {firstOrder?.order_final_status}
+                                                        </span>
+                                                    </p>
+                                                </div>
+
+
+                                                )}
+                                            </>
 
                                         )}
 

@@ -3,13 +3,20 @@ import PublicLayout from '../components/PublicLayout'
 import heroBg from "../assets/bg-image1.jpg";
 import { Link, useNavigate } from 'react-router-dom';
 import {
-    ShoppingCart, CircleOff, Ban
+    ShoppingCart, CircleOff, Ban, Heart, Star, Clock3
 } from "lucide-react";
+import { toast } from 'react-toastify';
+import { useWishlist } from "../context/WishlistContext";
+
 
 const Home = () => {
     const navigate = useNavigate();
     const [search, setSearch] = useState('');
     const [foods, setFoods] = useState([])
+    const [wishlist, setWishlist] = useState([])
+    const { wishlistCount, setWishlistCount } = useWishlist();
+
+    const userId = localStorage.getItem('userId');
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -19,6 +26,7 @@ const Home = () => {
         }
     };
 
+
     useEffect(() => {
         fetch(`http://127.0.0.1:8000/api/random_foods`)
             .then(res => res.json())
@@ -26,6 +34,75 @@ const Home = () => {
                 setFoods(data)
             })
     }, [])
+
+    useEffect(() => {
+        if (!userId) return;
+
+        fetch(`http://127.0.0.1:8000/api/wishlist/${userId}`)
+            .then((res) => res.json())
+            .then((data) => {
+                const wishlistIds = data.map((item) => item.food_id);
+
+                setWishlist(wishlistIds);
+                setWishlistCount(wishlistIds.length);
+            });
+    }, [userId, setWishlistCount]);
+
+    const toggleWishlist = async (e, foodId) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!userId) {
+            toast.info("Please log in to use wishlist");
+            return;
+        }
+
+        const isWishlisted = wishlist.includes(foodId);
+        const endpoint = isWishlisted ? "remove" : "add";
+
+        try {
+            const response = await fetch(
+                `http://127.0.0.1:8000/api/wishlist/${endpoint}/`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        food_id: foodId,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                toast.error(data.message || "Failed to update wishlist");
+                return;
+            }
+
+            setWishlist((prev) => {
+                let updated;
+
+                if (isWishlisted) {
+                    updated = prev.filter((id) => id !== foodId);
+                    toast.success("Removed from wishlist");
+                } else {
+                    updated = [...prev, foodId];
+                    toast.success("Added to wishlist");
+                }
+
+                setWishlistCount(updated.length);
+
+                return updated;
+            });
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        }
+    };
+
 
     return (
         <PublicLayout>
@@ -128,13 +205,43 @@ const Home = () => {
                                 >
 
                                     {/* Image */}
-                                    <div className="overflow-hidden">
+                                    <div className="relative overflow-hidden">
 
                                         <img
                                             src={`http://127.0.0.1:8000${food.image}`}
                                             alt={food.item_name}
                                             className="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
                                         />
+
+                                        {/* Wishlist Button */}
+
+                                        <button onClick={(e) => toggleWishlist(e, food.id)}
+                                            className={`
+        absolute
+        top-4
+        right-4
+        flex
+        items-center
+        justify-center
+        w-12
+        h-12
+        rounded-full
+        backdrop-blur-lg
+        shadow-xl
+        transition-all
+        duration-300
+        hover:scale-110
+        ${wishlist.includes(food.id)
+                                                    ? "bg-red-500 text-white"
+                                                    : "bg-white/70 text-gray-600 hover:text-red-500"
+                                                }
+    `}
+                                        >
+                                            <Heart
+                                                size={22}
+                                                fill={wishlist.includes(food.id) ? "currentColor" : "none"}
+                                            />
+                                        </button>
 
                                     </div>
 
@@ -147,24 +254,24 @@ const Home = () => {
                                         </h3>
                                         <p className='text-sm '>{food.item_description?.slice(0, 30)}...</p>
 
-                                        {/* Rating + Time
+
                                         <div className="flex items-center justify-between mt-4">
 
                                             <div className="flex items-center gap-1 text-yellow-500 font-semibold">
 
                                                 <Star size={18} fill="currentColor" />
-                                                {food.rating}
+
 
                                             </div>
 
                                             <div className="flex items-center gap-2 text-gray-500 text-sm">
 
                                                 <Clock3 size={16} />
-                                                {food.time}
+
 
                                             </div>
 
-                                        </div> */}
+                                        </div>
 
                                         {/* Bottom */}
                                         <div className="flex items-center justify-between mt-6">

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import AdminLayout from '../components/AdminLayout'
 import { FaEdit, FaTrash, FaListAlt, FaSearch, FaFileCsv } from "react-icons/fa";
 import { CSVLink } from 'react-csv'
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const ManageCategory = () => {
     const [Categories, setCategories] = useState([])
@@ -22,6 +24,19 @@ const ManageCategory = () => {
         else {
             const filtered = Categories.filter((c) => c.category_name.toLowerCase().includes(keyword))
             setCategories(filtered)
+        }
+    }
+
+    const handleDelete = (id) => {
+        if (window.confirm("Are you sure you want to delete this category?")) {
+            fetch(`http://127.0.0.1:8000/api/category/${id}/`, {
+                method: 'DELETE',
+            })
+                .then(res => res.json()).then(data => {
+                    toast.success(data.message);
+                    setCategories(Categories.filter(cat => cat.id !== id))
+                })
+                .catch(err => console.error(err))
         }
     }
 
@@ -95,13 +110,13 @@ const ManageCategory = () => {
                                         <div className="flex justify-center gap-3">
 
                                             {/* Edit Button */}
-                                            <button className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                                            <Link to={`/edit-category/${cat.id}`} className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition">
                                                 <FaEdit />
                                                 Edit
-                                            </button>
+                                            </Link>
 
                                             {/* Delete Button */}
-                                            <button className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                                            <button onClick={() => handleDelete(cat.id)} className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
                                                 <FaTrash />
                                                 Delete
                                             </button>

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import AdminLayout from '../components/AdminLayout'
 import { FaEdit, FaTrash, FaListAlt, FaSearch, FaFileCsv } from "react-icons/fa";
 import { CSVLink } from 'react-csv'
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const ManageFood = () => {
     const [foods, setFoods] = useState([])
@@ -22,6 +24,19 @@ const ManageFood = () => {
         else {
             const filtered = allfoods.filter((c) => c.item_name.toLowerCase().includes(keyword))
             setFoods(filtered)
+        }
+    }
+
+    const handleDelete = (id) => {
+        if (window.confirm("Are you sure you want to delete this food item?")) {
+            fetch(`http://127.0.0.1:8000/api/delete-food/${id}/`, {
+                method: 'DELETE',
+            })
+                .then(res => res.json()).then(data => {
+                    toast.success(data.message);
+                    setFoods(foods.filter(food => food.id !== id))
+                })
+                .catch(err => console.error(err))
         }
     }
 
@@ -96,13 +111,13 @@ const ManageFood = () => {
                                         <div className="flex justify-center gap-3">
 
                                             {/* Edit Button */}
-                                            <button className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                                            <Link to={`/edit_food/${food.id}`} className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition">
                                                 <FaEdit />
                                                 Edit
-                                            </button>
+                                            </Link>
 
                                             {/* Delete Button */}
-                                            <button className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                                            <button onClick={() => handleDelete(food.id)} className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
                                                 <FaTrash />
                                                 Delete
                                             </button>

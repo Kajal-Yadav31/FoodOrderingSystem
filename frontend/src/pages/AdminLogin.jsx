@@ -123,4 +123,3 @@ const AdminLogin = () => {
 export default AdminLogin
 
 
-// Create your account and join us to enjoy delicious meals, quick ordering, and fast delivery right to your doorstep. Register now and start your food journey with us!

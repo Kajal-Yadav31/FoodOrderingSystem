@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa";
 import { useNavigate } from 'react-router-dom';
 
-const AdminHeader = () => {
+const AdminHeader = ({ newOrders }) => {
     const navigate = useNavigate()
     const handleLogout = () => {
         localStorage.removeItem("adminUser");
@@ -48,8 +48,31 @@ const AdminHeader = () => {
                     />
                 </div>
 
-                {/* Bell Icon */}
-                <FaBell className="text-xl cursor-pointer" />
+                <button className="relative cursor-pointer" onClick={() => {
+                    if (newOrders > 0) {
+                        navigate('/order-not-confirmed')
+                    }
+                }}
+                    title={newOrders > 0 ? "View New Orders" : "No New Orders"}
+                >
+
+                    <FaBell className="text-2xl text-gray-700 hover:text-rose-600 transition duration-200" />
+
+                    {newOrders > 0 && (
+                        <span
+                            className="absolute -top-2 -right-2
+                       bg-red-500 text-white
+                       text-[10px] font-bold
+                       min-w-[20px] h-5
+                       rounded-full
+                       flex items-center justify-center
+                       px-1 shadow-md"
+                        >
+                            {newOrders > 99 ? "99+" : newOrders}
+                        </span>
+                    )}
+
+                </button>
 
                 {/* Admin Profile Image */}
                 <img

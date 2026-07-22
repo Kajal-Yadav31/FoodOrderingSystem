@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import PublicLayout from '../components/PublicLayout'
 import { Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 import {
     Minus,
@@ -16,6 +17,7 @@ const Cart = () => {
 
     const [cartItems, setCartItems] = useState([]);
     const userId = localStorage.getItem("userId");
+    const { setCartCount } = useCart()
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -59,13 +61,11 @@ const Cart = () => {
 
             if (response.status === 200) {
 
-                setCartItems(
-                    cartItems.map(item =>
-                        item.id === orderId
-                            ? { ...item, quantity: newQty }
-                            : item
-                    )
-                );
+                const updatedItems = cartItems.filter(item => item.id !== id);
+
+                setCartItems(updatedItems);
+
+                setCartCount(updatedItems.length);
 
             } else {
 
@@ -97,11 +97,11 @@ const Cart = () => {
 
             if (response.status === 200) {
 
-                setCartItems(
-                    cartItems.filter(item => item.id !== id)
-                );
+                const updatedItems = cartItems.filter(item => item.id !== id);
 
-                toast.success(result.message);
+                setCartItems(updatedItems);
+
+                setCartCount(updatedItems.length);
 
             } else {
 

@@ -37,6 +37,7 @@ class MyOrdersListSerializers(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     food = FoodSerializer()
     payment_mode = serializers.SerializerMethodField()
+    order_final_status = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -49,6 +50,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'created_at',
             'status',
             'payment_mode',
+            'order_final_status',
         ]
     def get_payment_mode(self, obj):
 
@@ -60,3 +62,94 @@ class OrderSerializer(serializers.ModelSerializer):
             return payment.payment_mode
 
         return "cod"
+    
+    def get_order_final_status(self, obj):
+        address = OrderAddress.objects.filter(
+            order_number=obj.order_number
+        ).first()
+
+        if address:
+            return address.order_final_status
+
+        return None
+    
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'first_name', 'last_name', 'email', 'reg_date']
+
+
+class OrderSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderAddress
+        fields = ['id', 'order_number', 'order_time']
+
+
+class OrderDetailSerializer(serializers.ModelSerializer):
+    user_first_name = serializers.CharField(source='user.first_name')
+    user_last_name = serializers.CharField(source='user.last_name')
+    user_email = serializers.CharField(source='user.email')
+
+    mobile = serializers.SerializerMethodField()
+
+    def get_mobile(self, obj):
+        first_order = Order.objects.filter(order_number = obj.order_number).first()
+
+        if first_order:
+            return first_order.phone_number
+        return ""
+
+    class Meta:
+        model = OrderAddress
+        fields = ['id', 'order_number', 'order_time', 'order_final_status', 'address', 'user_first_name', 'user_last_name', 'user_email', 'mobile']
+
+
+class OrderedFoodSerializer(serializers.ModelSerializer):
+    item_name = serializers.CharField(source='food.item_name')
+    item_price = serializers.DecimalField(source='food.item_price', max_digits=10, decimal_places=2)
+    image = serializers.ImageField(source='food.image')
+    total_price = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = ['item_name', 'item_price', 'image', 'quantity', 'image', 'total_price']
+
+    def get_total_price(self, obj):
+        return obj.food.item_price * obj.quantity
+
+
+class FoodTrackingSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FoodTracking
+
+        fields = [
+            'id',
+            'remark',
+            'status',
+            'status_time',
+        ]
+
+class PaymentDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentDetail
+
+        fields = ['payment_mode', 'payment_date']
+
+
+class WishlistSerializer(serializers.ModelSerializer):
+    item_name = serializers.CharField(source='food.item_name')
+    item_price = serializers.DecimalField(source='food.item_price', max_digits=10, decimal_places=2)
+    item_description = serializers.CharField(source='food.item_description')
+    is_available = serializers.CharField(source='food.is_available')
+    image = serializers.ImageField(source='food.image')
+
+    class Meta:
+        model = Wishlist
+        fields = ['id','food_id','item_name', 'item_price','item_description', 'is_available', 'image']
+
+
+
+
+

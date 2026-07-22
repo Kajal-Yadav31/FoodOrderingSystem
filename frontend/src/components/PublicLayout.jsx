@@ -17,24 +17,45 @@ import {
     User,
     ChevronDown,
     LogOut,
+    KeyRound,
 } from "lucide-react";
+import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 
 const PublicLayout = ({ children }) => {
     const [isLoggedIn, setLoggedIn] = useState(false)
     const [userName, setuserName] = useState("");
     const [open, setOpen] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const { cartCount, setCartCount } = useCart()
+    const { wishlistCount, setWishlistCount } = useWishlist()
 
     const navigate = useNavigate();
     const userId = localStorage.getItem("userId");
     const name = localStorage.getItem("userName")
 
+    const fetchCartCount = async () => {
+        if (userId) {
+            const res = await fetch(`http://127.0.0.1:8000/api/cart/${userId}`);
+            const data = await res.json();
+            setCartCount(data.length)
+        }
+    }
+
+    const fetchWishlistCount = async () => {
+        if (userId) {
+            const res = await fetch(`http://127.0.0.1:8000/api/wishlist/${userId}`);
+            const data = await res.json();
+            setWishlistCount(data.length)
+        }
+    }
+
     useEffect(() => {
-
-
         if (userId) {
             setLoggedIn(true);
             setuserName(name);
+            fetchCartCount()
+            fetchWishlistCount()
         }
     }, [userId])
 
@@ -42,6 +63,8 @@ const PublicLayout = ({ children }) => {
         localStorage.removeItem("userId");
         localStorage.removeItem("userName");
         setLoggedIn(false);
+        setCartCount(0)
+        setWishlistCount(0)
         navigate("/login")
     }
 
@@ -83,7 +106,7 @@ const PublicLayout = ({ children }) => {
 
                             <li className="group relative">
                                 <Link
-                                    to="/menu"
+                                    to="/food-menu"
                                     className="flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
                                 >
                                     <UtensilsCrossed size={18} />
@@ -122,11 +145,48 @@ const PublicLayout = ({ children }) => {
                                     <li className="group relative">
                                         <Link
                                             to="/cart"
-                                            className="flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
+                                            className="relative flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
                                         >
-                                            <ShoppingCart size={18} />
+
+                                            <div className="relative">
+
+                                                <ShoppingCart size={22} />
+
+                                                {cartCount > 0 && (
+
+                                                    <span
+                                                        className="
+                    absolute
+                    -top-2
+                    -right-3
+                    min-w-[20px]
+                    h-5
+                    px-1
+                    rounded-full
+                    bg-red-500
+                    text-white
+                    text-[11px]
+                    font-bold
+                    flex
+                    items-center
+                    justify-center
+                    shadow-lg
+                    border-2
+                    border-white
+                "
+                                                    >
+                                                        {cartCount > 99 ? "99+" : cartCount}
+                                                    </span>
+
+                                                )}
+
+                                            </div>
+
                                             Cart
+
                                         </Link>
+
+
 
                                         <span className="absolute left-0 -bottom-2 h-1 w-0 bg-red-500 rounded-full transition-all duration-300 group-hover:w-full"></span>
                                     </li>
@@ -134,10 +194,56 @@ const PublicLayout = ({ children }) => {
                                     <li className="group relative">
                                         <Link
                                             to="/wishlist"
+                                            className="flex items-center gap-3 text-gray-700 font-semibold hover:text-red-600 transition"
+                                        >
+                                            <div className="relative">
+
+                                                <Heart size={22} />
+                                                {wishlistCount > 0 && (
+
+                                                    <span
+                                                        className="absolute
+                    -top-2
+                    -right-3
+                    min-w-[20px]
+                    h-5
+                    px-1
+                    rounded-full
+                    bg-red-500
+                    text-white
+                    text-[11px]
+                    font-bold
+                    flex
+                    items-center
+                    justify-center
+                    shadow-lg
+                    border-2
+                    border-white
+                "
+                                                    >
+                                                        {wishlistCount > 99 ? "99+" : wishlistCount}
+                                                    </span>
+
+                                                )}
+
+                                            </div>
+                                            Wishlist
+                                        </Link>
+
+
+
+                                        <span className="absolute left-0 -bottom-2 h-1 w-0 bg-red-500 rounded-full transition-all duration-300 group-hover:w-full"></span>
+                                    </li>
+
+
+
+                                    <li className="group relative">
+                                        <Link
+                                            to="/changepassword"
                                             className="flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
                                         >
-                                            <Heart size={18} />
-                                            Wishlist
+                                            <KeyRound size={18} />
+                                            ChangePassword
                                         </Link>
 
                                         <span className="absolute left-0 -bottom-2 h-1 w-0 bg-red-500 rounded-full transition-all duration-300 group-hover:w-full"></span>
@@ -223,11 +329,11 @@ const PublicLayout = ({ children }) => {
                                             </Link>
 
                                             <Link
-                                                to="/wishlist"
+                                                to="/changepassword"
                                                 className="flex items-center gap-3 px-5 py-4 hover:bg-red-50 transition"
                                             >
-                                                <Heart size={18} />
-                                                Wishlist
+                                                <KeyRound size={18} />
+                                                Change Password
                                             </Link>
 
                                             <button
@@ -277,7 +383,7 @@ const PublicLayout = ({ children }) => {
                             </Link>
 
                             <Link
-                                to="/menu"
+                                to="/food-menu"
                                 className="flex items-center gap-3 text-gray-700 font-semibold hover:text-red-600 transition"
                             >
                                 <UtensilsCrossed size={20} />
@@ -304,17 +410,81 @@ const PublicLayout = ({ children }) => {
 
                                     <Link
                                         to="/cart"
-                                        className="flex items-center gap-3 text-gray-700 font-semibold hover:text-red-600 transition"
+                                        className="relative flex items-center gap-2 text-gray-700 font-semibold hover:text-red-600 transition duration-300"
                                     >
-                                        <ShoppingCart size={20} />
-                                        Cart
-                                    </Link>
 
+                                        <div className="relative">
+
+                                            <ShoppingCart size={22} />
+
+                                            {cartCount > 0 && (
+
+                                                <span
+                                                    className="
+                    absolute
+                    -top-2
+                    -right-3
+                    min-w-[20px]
+                    h-5
+                    px-1
+                    rounded-full
+                    bg-red-500
+                    text-white
+                    text-[11px]
+                    font-bold
+                    flex
+                    items-center
+                    justify-center
+                    shadow-lg
+                    border-2
+                    border-white
+                "
+                                                >
+                                                    {cartCount > 99 ? "99+" : cartCount}
+                                                </span>
+
+                                            )}
+
+                                        </div>
+
+                                        Cart
+
+                                    </Link>
                                     <Link
                                         to="/wishlist"
                                         className="flex items-center gap-3 text-gray-700 font-semibold hover:text-red-600 transition"
                                     >
-                                        <Heart size={20} />
+                                        <div className="relative">
+
+                                            <Heart size={22} />
+                                            {wishlistCount > 0 && (
+
+                                                <span
+                                                    className="absolute
+                    -top-2
+                    -right-3
+                    min-w-[20px]
+                    h-5
+                    px-1
+                    rounded-full
+                    bg-red-500
+                    text-white
+                    text-[11px]
+                    font-bold
+                    flex
+                    items-center
+                    justify-center
+                    shadow-lg
+                    border-2
+                    border-white
+                "
+                                                >
+                                                    {wishlistCount > 99 ? "99+" : wishlistCount}
+                                                </span>
+
+                                            )}
+
+                                        </div>
                                         Wishlist
                                     </Link>
                                 </>
@@ -390,11 +560,11 @@ const PublicLayout = ({ children }) => {
                                         </Link>
 
                                         <Link
-                                            to="/wishlist"
+                                            to="/changepassword"
                                             className="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 hover:bg-red-50 transition"
                                         >
-                                            <Heart size={18} />
-                                            Wishlist
+                                            <KeyRound size={18} />
+                                            ChangePassword
                                         </Link>
 
                                         <button
