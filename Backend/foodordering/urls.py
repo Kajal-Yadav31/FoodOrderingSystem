@@ -11,6 +11,9 @@ urlpatterns = [
 
     path('users/', ListUsers.as_view()),
     path('delete-user/<int:id>/', DeleteUsers.as_view()),
+    path('all-reviews/', ViewAllReviews.as_view()),
+    path('delete_review/<int:id>/', DeleteReview.as_view()),
+
 
 
     path('register/', RegisterUser.as_view(), name="register"),
@@ -58,10 +61,12 @@ urlpatterns = [
 
     path('wishlist/add/', AddToWishlist.as_view(), name="add-wishlist"),
     path('wishlist/remove/', RemoveToWishlist.as_view(), name="remove-wishlist"),
-    path('wishlist/<int:user_id>/', GETWishlist.as_view(), name="get-wishlist")
+    path('wishlist/<int:user_id>/', GETWishlist.as_view(), name="get-wishlist"),
 
-
-
+    path('reviews/add/<int:food_id>/', AddReview.as_view(), name="add-review"),
+    path('reviews/<int:food_id>/', FoodReview.as_view(), name="food-review"),
+    path('review_edit/<int:id>/', ReviewEditDelete.as_view(), name="review-edit-delete"),
+    path('food_rating_summary/<int:food_id>/', FoodRatingSummary.as_view(), name="food_rating_summary"),
 ]
 
     

@@ -39,9 +39,7 @@ const AdminLogin = () => {
         <PublicLayout>
             <div className="flex items-center justify-center min-h-screen bg-rose-50">
                 {/* <!-- Card Container --> */}
-                <div
-                    className="relative flex flex-col m-6 space-y-10 bg-white shadow-2xl rounded-2xl md:flex-row md:space-y-0 md:m-0"
-                >
+                <div className="relative flex flex-col m-6 space-y-10 bg-white shadow-2xl rounded-2xl md:flex-row md:space-y-0 md:m-0">
                     {/* <!-- Left Side --> */}
                     <div className="p-6 md:p-20">
                         {/* <!-- Top Content --> */}
@@ -93,11 +91,11 @@ const AdminLogin = () => {
                                         xmlns="http://www.w3.org/2000/svg"
                                         className="w-7"
                                         viewBox="0 0 24 24"
-                                        stroke-width="1.5"
+                                        strokeWidth="1.5"
                                         stroke="#ffffff"
                                         fill="none"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                     >
                                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                         <line x1="5" y1="12" x2="19" y2="12" />

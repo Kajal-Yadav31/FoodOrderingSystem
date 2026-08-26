@@ -759,4 +759,99 @@ class CancelOrder(APIView):
         address.order_final_status = "Order Cancelled"
         address.save()
         return Response({"message":"Order Cancelled successfully"}, status=status.HTTP_200_OK)
+    
+
+class AddReview(APIView):
+    def post(self, request, food_id):
+        user_id = request.data.get('user_id')
+        rating = request.data.get('rating')
+        comment = request.data.get('comment')
+
+        try: 
+            user = User.objects.get(id = user_id)
+            food = Food.objects.get(id = food_id)
+        except(User.DoesNotExist, Food.DoesNotExist):
+            return Response({"message": "User or Food not Found"}, status=status.HTTP_404_NOT_FOUND)
+
+        Review.objects.create(
+            user=user,
+            food=food,
+            rating=rating,
+            comment=comment
+        )
+        return Response({"message":"Review Submitted"}, status=status.HTTP_201_CREATED)
+
+
+class FoodReview(APIView):
+    def get(self, request, food_id):
+        reviews = Review.objects.filter(food_id=food_id).order_by('-created_at')
+        serializer = ReviewSerializer(reviews, many=True)
+        return Response(serializer.data)
+
+
+class ReviewEditDelete(APIView):
+
+    def get_object(self, id):
+        try:
+            return Review.objects.get(id=id)
+        except Review.DoesNotExist:
+            return None
+
+    def delete(self, request, id):
+        review = self.get_object(id)
+
+        if review is None:
+            return Response({"message": "Review not found"}, status=status.HTTP_404_NOT_FOUND)
         
+        review.delete()
+        return Response({"message":"Review delete successfully"}, status=status.HTTP_200_OK)
+
+    def put(self, request, id):
+        review = self.get_object(id)
+
+        if review is None:
+            return Response({"message": "Review not found"}, status=status.HTTP_404_NOT_FOUND)
+        
+        serializer = ReviewSerializer(
+            review,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Review Updated successfully"}, status=status.HTTP_200_OK)
+        return Response(serializer.error, status=status.HTTP_404_NOT_FOUND)
+
+
+from django.db.models import Count, Avg
+class FoodRatingSummary(APIView):
+    def get(self, request, food_id):
+        reviews = Review.objects.filter(food_id=food_id)
+        rating_summary = reviews.values('rating').annotate(count=Count('rating')).order_by('-rating')
+        average = reviews.aggregate(avg=Avg('rating'))['avg'] or 0
+        return Response({
+            'average' : round(average,1),
+            'total_reviews' : reviews.count(),
+            'breakdown': {
+                entry['rating']: entry['count']
+                for entry in rating_summary
+            }
+        })
+
+
+class ViewAllReviews(APIView):
+    def get(self, request):
+        reviews = Review.objects.select_related('user', 'food').order_by('-created_at')
+        serializer = ReviewSerializer(reviews, many=True)
+        return Response(serializer.data)
+
+
+class  DeleteReview(APIView):
+    def delete(self, request, id):
+        try:
+            review = Review.objects.get(id=id)
+            review.delete()
+            return Response({"message":"Review deleted successfully"}, status=status.HTTP_200_OK)
+        except Review.DoesNotExist:
+            return Response({"message":"Review not found"}, status=status.HTTP_404_NOT_FOUND)

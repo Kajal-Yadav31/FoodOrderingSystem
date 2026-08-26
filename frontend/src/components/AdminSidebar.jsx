@@ -263,6 +263,14 @@ const AdminSidebar = () => {
                     <FaSearch className="text-xl md:text-base" />
                     <span className="hidden md:block">Search</span>
                 </Link>
+                <Link
+                    to="/manage-reviews"
+                    title="Manage-reviews"
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-900 transition"
+                >
+                    <FaList className="text-xl md:text-base" />
+                    <span className="hidden md:block">Manage Reviews</span>
+                </Link>
 
                 {/* Logout */}
                 <Link
@@ -273,6 +281,7 @@ const AdminSidebar = () => {
                     <FaSignOutAlt className="text-xl md:text-base" />
                     <span className="hidden md:block">Logout</span>
                 </Link>
+
             </div>
         </div>
     );

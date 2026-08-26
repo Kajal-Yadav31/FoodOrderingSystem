@@ -20,8 +20,10 @@ const FoodList = () => {
     const [minPrice, setMinPrice] = useState(0)
     const [maxPrice, setMaxPrice] = useState(500)
 
+    const [sortBy, setSortBy] = useState("relevance")
+
     const [currentPage, setCurrentPage] = useState(1)
-    const foodPerPage = 5;
+    const foodPerPage = 7;
 
     useEffect(() => {
         fetch(`http://127.0.0.1:8000/api/add-food-item/`)
@@ -42,15 +44,40 @@ const FoodList = () => {
         applyFilters(search, selectedCategory)
     }
 
+    const sortFoods = (list, sortValue) => {
+        const sorted = [...list];
+        switch (sortValue) {
+            case "priceLowHigh":
+                sorted.sort((a, b) => a.item_pricce - b.item_price);
+                break;
+            case "priceHighLow":
+                sorted.sort((a, b) => b.item_pricce - a.item_price);
+                break;
+            case "nameAZ":
+                sorted.sort((a, b) => a.item_name.localCompare(b.item_name));
+                break;
+            case "nameZA":
+                sorted.sort((a, b) => b.item_name.localCompare(a.item_name));
+                break;
+            default:
+                // relevance = keep the backend order by default
+                break;
+        }
+        return sorted;
+    }
+
     const handleCategoryChange = (e) => {
         const category = e.target.value;
         setSelectedCategory(category)
         applyFilters(search, category)
     }
 
-    const applyFilters = (searchTerm, category, min = minPrice,
-        max = maxPrice) => {
+    const applyFilters = (searchTerm, category, priceMin, priceMax, sortOverride) => {
         let result = foods;
+
+        const min = typeof priceMin === "number" ? priceMin : minPrice;
+        const max = typeof priceMax === "number" ? priceMax : maxPrice;
+        const sortValue = sortOverride || sortBy;
 
         if (searchTerm) {
             result = result.filter(food =>
@@ -58,14 +85,15 @@ const FoodList = () => {
             );
         }
 
-        if (category != 'All') {
-            result = result.filter(food => food.category_name == category);
+        if (category !== 'All') {
+            result = result.filter(food => food.category_name === category);
         }
 
         result = result.filter(food =>
-            food.item_price >= min &&
-            food.item_price <= max
-        );
+            food.item_price >= min && food.item_price <= max);
+
+        result = sortFoods(result, sortValue)
+
         setFilteredFoods(result);
         setCurrentPage(1)
     }
@@ -76,6 +104,24 @@ const FoodList = () => {
     const currentFoods = filteredFoods.slice(indexOfFirstFood, indexOfLastFood);
     const totalPages = Math.ceil(filteredFoods.length / foodPerPage);
     const paginate = (pageNumber) => setCurrentPage(pageNumber)
+
+    const handleMinPriceInput = (e) => {
+        const value = parseFloat(e.target.value);
+        setMinPrice(value);
+        applyFilters(search, selectedCategory, value, maxPrice)
+    }
+
+    const handleMaxPriceInput = (e) => {
+        const value = parseFloat(e.target.value);
+        setMaxPrice(value);
+        applyFilters(search, selectedCategory, minPrice, value)
+    }
+
+    const handleSortChange = (e) => {
+        const value = e.target.value;
+        setSortBy(value);
+        applyFilters(search, selectedCategory, minPrice, maxPrice, value);
+    }
 
     return (
         <PublicLayout>
@@ -107,6 +153,7 @@ const FoodList = () => {
                                     setSelectedCategory("All");
                                     setMinPrice(0);
                                     setMaxPrice(500);
+                                    setSortBy("relevance");
                                     setFilteredFoods(foods);
                                     setCurrentPage(1);
                                 }}
@@ -165,8 +212,7 @@ const FoodList = () => {
                                     <select
                                         value={selectedCategory}
                                         onChange={handleCategoryChange}
-                                        className="
-                    w-full
+                                        className="w-full
                     h-[58px]
                     rounded-2xl
                     border
@@ -178,8 +224,7 @@ const FoodList = () => {
                     outline-none
                     focus:ring-2
                     focus:ring-red-300
-                    cursor-pointer
-                "
+                    cursor-pointer"
                                     >
 
                                         <option value="All">
@@ -213,6 +258,156 @@ const FoodList = () => {
 
                         </div>
 
+                        {/* Sort & Price Inputs */}
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+
+                            {/* Sort */}
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Sort By
+                                </label>
+
+                                <div className="relative">
+
+                                    <select
+                                        value={sortBy}
+                                        onChange={handleSortChange}
+                                        className="
+                    w-full
+                    h-[58px]
+                    rounded-2xl
+                    border
+                    border-gray-300
+                    px-5
+                    pr-12
+                    bg-white
+                    shadow-sm
+                    appearance-none
+                    outline-none
+                    text-gray-700
+                    focus:ring-2
+                    focus:ring-red-300
+                    focus:border-red-400
+                    cursor-pointer
+                    transition
+                "
+                                    >
+                                        <option value="relevance">
+                                            Relevance
+                                        </option>
+
+                                        <option value="priceLowHigh">
+                                            Price: Low to High
+                                        </option>
+
+                                        <option value="priceHighLow">
+                                            Price: High to Low
+                                        </option>
+
+                                        <option value="nameAZ">
+                                            Name: A to Z
+                                        </option>
+
+                                        <option value="nameZA">
+                                            Name: Z to A
+                                        </option>
+                                    </select>
+
+                                    {/* Custom Arrow */}
+                                    <div className="pointer-events-none absolute inset-y-0 right-5 flex items-center text-gray-500">
+                                        ▼
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            {/* Min Price */}
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Minimum Price
+                                </label>
+
+                                <div className="relative">
+
+                                    <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
+                                        ₹
+                                    </span>
+
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="500"
+                                        value={minPrice}
+                                        onChange={handleMinPriceInput}
+                                        className="
+                    w-full
+                    h-[58px]
+                    rounded-2xl
+                    border
+                    border-gray-300
+                    pl-10
+                    pr-5
+                    bg-white
+                    shadow-sm
+                    outline-none
+                    text-gray-700
+                    focus:ring-2
+                    focus:ring-red-300
+                    focus:border-red-400
+                    transition
+                "
+                                        placeholder="Minimum price"
+                                    />
+
+                                </div>
+                            </div>
+
+
+                            {/* Max Price */}
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Maximum Price
+                                </label>
+
+                                <div className="relative">
+
+                                    <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
+                                        ₹
+                                    </span>
+
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="500"
+                                        value={maxPrice}
+                                        onChange={handleMaxPriceInput}
+                                        className="
+                    w-full
+                    h-[58px]
+                    rounded-2xl
+                    border
+                    border-gray-300
+                    pl-10
+                    pr-5
+                    bg-white
+                    shadow-sm
+                    outline-none
+                    text-gray-700
+                    focus:ring-2
+                    focus:ring-red-300
+                    focus:border-red-400
+                    transition
+                "
+                                        placeholder="Maximum price"
+                                    />
+
+                                </div>
+                            </div>
+
+                        </div>
+
                         {/* Price */}
 
                         <div className="mt-10">
@@ -237,11 +432,11 @@ const FoodList = () => {
                                 max={500}
                                 value={[minPrice, maxPrice]}
                                 onChange={(value) => {
-                                    const min = value[0];
-                                    const max = value[1];
 
-                                    setMinPrice(min);
-                                    setMaxPrice(max);
+                                    const [min, max] = value;
+
+                                    setMinPrice(value[0]);
+                                    setMaxPrice(value[1]);
 
                                     applyFilters(search, selectedCategory, min, max);
                                 }}
@@ -272,27 +467,6 @@ const FoodList = () => {
                                     }
                                 ]}
                             />
-
-                            <div className="flex flex-wrap gap-3 mt-8">
-
-                                {[100, 200, 300, 500].map(price => (
-
-                                    <button
-                                        key={price}
-                                        onClick={() => {
-                                            setMinPrice(0);
-                                            setMaxPrice(price);
-
-                                            applyFilters(search, selectedCategory, 0, price);
-                                        }}
-                                        className="bg-gray-100 hover:bg-red-500 hover:text-white px-5 py-2 rounded-full font-medium transition"
-                                    >
-                                        Under ₹{price}
-                                    </button>
-
-                                ))}
-
-                            </div>
 
                         </div>
 
@@ -391,24 +565,7 @@ const FoodList = () => {
                                             </h3>
                                             <p className='text-sm '>{food.item_description?.slice(0, 30)}...</p>
 
-                                            {/* Rating + Time
-                                        <div className="flex items-center justify-between mt-4">
 
-                                            <div className="flex items-center gap-1 text-yellow-500 font-semibold">
-
-                                                <Star size={18} fill="currentColor" />
-                                                {food.rating}
-
-                                            </div>
-
-                                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-
-                                                <Clock3 size={16} />
-                                                {food.time}
-
-                                            </div>
-
-                                        </div> */}
 
                                             {/* Bottom */}
                                             <div className="flex items-center justify-between mt-6">

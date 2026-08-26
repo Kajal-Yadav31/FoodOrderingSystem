@@ -16,6 +16,9 @@ const Home = () => {
     const [wishlist, setWishlist] = useState([])
     const { wishlistCount, setWishlistCount } = useWishlist();
 
+    const [ratings, setRatings] = useState({});
+    const [hovered, setHovered] = useState(null)
+
     const userId = localStorage.getItem('userId');
 
     const handleSearch = (e) => {
@@ -34,6 +37,23 @@ const Home = () => {
                 setFoods(data)
             })
     }, [])
+
+    useEffect(() => {
+        const fetchAllRatings = async () => {
+            const allRatings = {};
+            for (let food of foods) {
+                const res = await fetch(`http://127.0.0.1:8000/api/food_rating_summary/${food.id}/`)
+
+                const data = await res.json()
+                allRatings[food.id] = data;
+
+            }
+            setRatings(allRatings);
+        }
+        if (foods.length > 0) {
+            fetchAllRatings()
+        }
+    }, [foods])
 
     useEffect(() => {
         if (!userId) return;
@@ -201,11 +221,11 @@ const Home = () => {
                                 <Link
                                     to={`/food/${food.id}`}
                                     key={food.id}
-                                    className="bg-white rounded-3xl shadow-md overflow-hidden hover:shadow-2xl transition duration-300 group"
+                                    className="relative bg-white rounded-3xl shadow-md hover:shadow-2xl transition duration-300 group overflow-visible"
                                 >
 
                                     {/* Image */}
-                                    <div className="relative overflow-hidden">
+                                    <div className="relative overflow-hidden  rounded-t-3xl">
 
                                         <img
                                             src={`http://127.0.0.1:8000${food.image}`}
@@ -254,24 +274,121 @@ const Home = () => {
                                         </h3>
                                         <p className='text-sm '>{food.item_description?.slice(0, 30)}...</p>
 
+                                        {ratings[food.id] && (
+                                            <div className="flex items-center justify-between mt-4">
 
-                                        <div className="flex items-center justify-between mt-4">
+                                                <div
+                                                    className="relative mt-3 z-20"
+                                                    onMouseEnter={() => setHovered(food.id)}
+                                                    onMouseLeave={() => setHovered(null)}
+                                                >
 
-                                            <div className="flex items-center gap-1 text-yellow-500 font-semibold">
+                                                    {/* Rating Row */}
 
-                                                <Star size={18} fill="currentColor" />
+                                                    <div className="flex items-center gap-1 cursor-pointer">
 
+                                                        {[1, 2, 3, 4, 5].map((star) => (
 
+                                                            <Star
+                                                                key={star}
+                                                                size={16}
+                                                                fill={
+                                                                    star <= Math.round(ratings[food.id]?.average || 0)
+                                                                        ? "#facc15"
+                                                                        : "transparent"
+                                                                }
+                                                                className={
+                                                                    star <= Math.round(ratings[food.id]?.average || 0)
+                                                                        ? "text-yellow-400"
+                                                                        : "text-gray-300"
+                                                                }
+                                                            />
+
+                                                        ))}
+
+                                                        <span className="ml-2 text-sm text-gray-600">
+
+                                                            {ratings[food.id]?.average ?? 0}
+
+                                                            {" "}
+
+                                                            ({ratings[food.id]?.total_reviews ?? 0} ratings)
+
+                                                        </span>
+
+                                                    </div>
+
+                                                    {/* Hover Card */}
+
+                                                    {hovered === food.id && (
+
+                                                        <div
+                                                            className="
+                absolute
+                left-0
+                bottom-full
+                mb-3
+                w-72
+                bg-white
+                rounded-2xl
+                shadow-2xl
+                border
+                border-gray-200
+                p-5
+                z-[9999]
+            "
+                                                        >
+
+                                                            {[5, 4, 3, 2, 1].map((star) => {
+
+                                                                const count =
+                                                                    ratings[food.id]?.breakdown?.[star] || 0;
+
+                                                                const percentage =
+                                                                    ratings[food.id]?.total_reviews
+                                                                        ? (count / ratings[food.id].total_reviews) * 100
+                                                                        : 0;
+
+                                                                return (
+
+                                                                    <div
+                                                                        key={star}
+                                                                        className="flex items-center gap-3 mb-3"
+                                                                    >
+
+                                                                        <span className="w-12 text-sm text-gray-700">
+                                                                            {star} star
+                                                                        </span>
+
+                                                                        <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+
+                                                                            <div
+                                                                                className="h-full bg-yellow-400 rounded-full transition-all duration-500"
+                                                                                style={{
+                                                                                    width: `${percentage}%`
+                                                                                }}
+                                                                            />
+
+                                                                        </div>
+
+                                                                        <span className="w-5 text-right text-sm text-gray-500">
+                                                                            {count}
+                                                                        </span>
+
+                                                                    </div>
+
+                                                                )
+
+                                                            })}
+
+                                                        </div>
+
+                                                    )}
+
+                                                </div>
                                             </div>
 
-                                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-
-                                                <Clock3 size={16} />
-
-
-                                            </div>
-
-                                        </div>
+                                        )}
 
                                         {/* Bottom */}
                                         <div className="flex items-center justify-between mt-6">

@@ -9,6 +9,9 @@ const ManageCategory = () => {
     const [Categories, setCategories] = useState([])
     const [allcategories, setAllCategories] = useState([])
 
+    const [currentPage, setCurrentPage] = useState(1)
+    const CategoriesPerPage = 6;
+
     useEffect(() => {
         fetch('http://127.0.0.1:8000/api/add-category/').then(res => res.json()).then(data => {
             setCategories(data)
@@ -16,30 +19,57 @@ const ManageCategory = () => {
         })
     }, []);
 
-    const handleSearch = (s) => {
-        const keyword = s.toLowerCase()
+    const handleSearch = (value) => {
+        const keyword = value.toLowerCase();
+
         if (!keyword) {
             setCategories(allcategories);
+            setCurrentPage(1);
+            return;
         }
-        else {
-            const filtered = Categories.filter((c) => c.category_name.toLowerCase().includes(keyword))
-            setCategories(filtered)
-        }
-    }
+
+        const filtered = allcategories.filter((c) =>
+            c.category_name.toLowerCase().includes(keyword)
+        );
+
+        setCategories(filtered);
+        setCurrentPage(1);
+    };
 
     const handleDelete = (id) => {
-        if (window.confirm("Are you sure you want to delete this category?")) {
-            fetch(`http://127.0.0.1:8000/api/category/${id}/`, {
-                method: 'DELETE',
-            })
-                .then(res => res.json()).then(data => {
-                    toast.success(data.message);
-                    setCategories(Categories.filter(cat => cat.id !== id))
-                })
-                .catch(err => console.error(err))
-        }
-    }
+        if (!window.confirm("Are you sure you want to delete this category?"))
+            return;
 
+        fetch(`http://127.0.0.1:8000/api/category/${id}/`, {
+            method: "DELETE",
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                toast.success(data.message);
+
+                const updated = Categories.filter((cat) => cat.id !== id);
+
+                setCategories(updated);
+                setAllCategories(updated);
+            })
+            .catch((err) => console.error(err));
+    };
+
+    const indexOfLastCategory = currentPage * CategoriesPerPage;
+    const indexOfFirstCategory = indexOfLastCategory - CategoriesPerPage;
+
+    const currentCategory = Categories.slice(
+        indexOfFirstCategory,
+        indexOfLastCategory
+    );
+
+    const totalPages = Math.ceil(Categories.length / CategoriesPerPage);
+
+    const paginate = (page) => {
+        if (page >= 1 && page <= totalPages) {
+            setCurrentPage(page);
+        }
+    };
     return (
         <AdminLayout>
             <div className="p-6">
@@ -101,9 +131,9 @@ const ManageCategory = () => {
 
                         {/* Table Body */}
                         <tbody>
-                            {Categories.map((cat, index) => (
+                            {currentCategory.map((cat, index) => (
                                 <tr key={cat.id} className="border-b hover:bg-rose-50 transition">
-                                    <td className="py-4 px-6">{index + 1}</td>
+                                    <td className="py-4 px-6"> {indexOfFirstCategory + index + 1}</td>
                                     <td className="py-4 px-6 font-medium">{cat.category_name}</td>
                                     <td className="py-4 px-6">{new Date(cat.create_date).toLocaleString()}</td>
                                     <td className="py-4 px-6">
@@ -128,6 +158,45 @@ const ManageCategory = () => {
 
                         </tbody>
                     </table>
+                    {/* Pagination Buttons */}
+                    <div className="flex justify-center items-center gap-2 py-6">
+
+                        <button
+                            disabled={currentPage === 1}
+                            onClick={() => paginate(currentPage - 1)}
+                            className={`px-4 py-2 rounded-lg font-semibold ${currentPage === 1
+                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                    : "bg-white border border-red-300 text-red-500 hover:bg-red-500 hover:text-white"
+                                }`}
+                        >
+                            ← Previous
+                        </button>
+
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                            <button
+                                key={page}
+                                onClick={() => paginate(page)}
+                                className={`w-10 h-10 rounded-lg font-bold ${currentPage === page
+                                        ? "bg-red-500 text-white"
+                                        : "border border-gray-300 hover:bg-red-50"
+                                    }`}
+                            >
+                                {page}
+                            </button>
+                        ))}
+
+                        <button
+                            disabled={currentPage === totalPages}
+                            onClick={() => paginate(currentPage + 1)}
+                            className={`px-4 py-2 rounded-lg font-semibold ${currentPage === totalPages
+                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                    : "bg-white border border-red-300 text-red-500 hover:bg-red-500 hover:text-white"
+                                }`}
+                        >
+                            Next →
+                        </button>
+
+                    </div>
                 </div>
             </div>
         </AdminLayout>

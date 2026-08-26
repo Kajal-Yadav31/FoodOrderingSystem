@@ -37,6 +37,7 @@ import { WishlistProvoder } from "./context/WishlistContext";
 import FoodList from "./pages/FoodList";
 import Wishlist from "./pages/Wishlist";
 import TrackOrder from "./pages/TrackOrder";
+import ManageReviews from "./pages/ManageReviews";
 
 function App() {
 
@@ -75,6 +76,9 @@ function App() {
             <Route path="/order-report" element={<OrderReport></OrderReport>}></Route>
             <Route path="/admin-view-order-detail/:orderNumber" element={<ViewFoodOrder></ViewFoodOrder>}></Route>
             <Route path="/search-order" element={<SearchOrder></SearchOrder>}></Route>
+            <Route path="/manage-reviews" element={<ManageReviews></ManageReviews>}></Route>
+
+
 
             <Route path="/register" element={<Register></Register>}></Route>
             <Route path="/login" element={<Login></Login>}></Route>
