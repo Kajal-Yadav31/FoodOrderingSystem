@@ -1,4 +1,4 @@
-<img width="1920" height="1488" alt="admin-login-page" src="https://github.com/user-attachments/assets/a4e81342-e6e3-4283-bd4b-2d88420560ad" /><img width="1920" height="1488" alt="admin-login-page" src="https://github.com/user-attachments/assets/175d50bd-f5fc-4483-ad44-855bad38bfb4" /># 🍔 Online Food Ordering System
+# 🍔 Online Food Ordering System
 
 A full-stack online food ordering platform built with **Django REST Framework, React.js, and Tailwind CSS**.
 
