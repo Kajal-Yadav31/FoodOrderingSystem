@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'foodordering',
     'corsheaders',
     'rest_framework',
+    'ai_assistant',
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True
