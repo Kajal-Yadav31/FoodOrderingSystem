@@ -1,4 +1,4 @@
-# 🍔 Online Food Ordering System
+<img width="1920" height="1488" alt="admin-login-page" src="https://github.com/user-attachments/assets/a4e81342-e6e3-4283-bd4b-2d88420560ad" /><img width="1920" height="1488" alt="admin-login-page" src="https://github.com/user-attachments/assets/175d50bd-f5fc-4483-ad44-855bad38bfb4" /># 🍔 Online Food Ordering System
 
 A full-stack online food ordering platform built with **Django REST Framework, React.js, and Tailwind CSS**.
 
@@ -10,50 +10,68 @@ The application allows customers to browse and search food items, manage their c
 
 ### Customer Application
 
-> Add customer application screenshots here.
+**Screenshot 1 — Home / Food Listing/Food Menu**
 
-**Screenshot 1 — Home / Food Listing**
+`
+<img width="1920" height="3548" alt="Home-page" src="https://github.com/user-attachments/assets/4c3f82cd-2816-4d76-a935-9df7908ad80a" />
+<img width="1920" height="2647" alt="food-menu-page" src="https://github.com/user-attachments/assets/1b67a6f1-7742-443d-9f06-5ec66f7bb8c5" />
 
-`[ Add Image Here ]`
+`
 
 **Screenshot 2 — Food Details**
 
-`[ Add Image Here ]`
+`
+<img width="1920" height="2556" alt="individual-food-page" src="https://github.com/user-attachments/assets/269eb9c2-6502-412e-a839-e70a617bc259" />
+
+`
 
 **Screenshot 3 — Cart / Checkout**
 
-`[ Add Image Here ]`
+`<img width="1920" height="2072" alt="payment-page" src="https://github.com/user-attachments/assets/1f16dede-b26c-4371-9d11-2cec648aae52" />
 
-**Screenshot 4 — Order Tracking**
+<img width="1920" height="1942" alt="cart-page" src="https://github.com/user-attachments/assets/a0b74de0-44ba-404b-a952-671626d2e9cd" />
+`
 
-`[ Add Image Here ]`
+**Screenshot 4 — Order Tracking and My Order**
+
+`<img width="1920" height="1731" alt="track-order-page (2)" src="https://github.com/user-attachments/assets/c902226a-a691-4844-9e26-f9356eb28c0f" />
+<img width="1920" height="2647" alt="my-orders-page" src="https://github.com/user-attachments/assets/678b05fe-2995-4c3a-acc1-b1eccb660168" />
+
+`
 
 ---
 
 ### Admin Dashboard
 
-> Add admin dashboard screenshots here.
+**Screenshot 5 — Admin Dashboard and admin Login**
 
-**Screenshot 5 — Admin Dashboard**
+`<img width="1920" height="1488" alt="admin-login-page" src="https://github.com/user-attachments/assets/6117a4d3-498c-47a3-9b01-03f5403ac5e9" />
 
-`[ Add Image Here ]`
+<img width="1920" height="3177" alt="admin-dashboard-page" src="https://github.com/user-attachments/assets/e3f777e5-f2a0-4e96-8606-cce71dc134ca" />
+`
 
 **Screenshot 6 — Order Management**
 
-`[ Add Image Here ]`
+`<img width="1920" height="1207" alt="admin-view-order-detail-page" src="https://github.com/user-attachments/assets/a7244435-f013-4187-996a-ba981b666b9e" />
+<img width="1920" height="912" alt="order-not-confirmed-page" src="https://github.com/user-attachments/assets/3627bbc6-2bb5-4545-882f-f9c1c532cb34" />
+<img width="1920" height="1096" alt="all-orders-page" src="https://github.com/user-attachments/assets/f9f1522e-a3ce-4430-8e89-8593091fd09f" />
+
+`
 
 **Screenshot 7 — Food Management**
 
-`[ Add Image Here ]`
+`<img width="1920" height="1072" alt="add-category-page" src="https://github.com/user-attachments/assets/377faa55-1a71-4fe0-ab6a-617b2c2358f8" />
+
+<img width="1920" height="1420" alt="add-food-page" src="https://github.com/user-attachments/assets/a16dbb96-1dec-4f23-9a5b-7715eb6ad58c" />
+
+<img width="1920" height="1277" alt="manage-food-page" src="https://github.com/user-attachments/assets/0021ae78-0dd7-42e6-872e-0e0b94177f43" />
+
+<img width="1920" height="1717" alt="edit-food-page" src="https://github.com/user-attachments/assets/9aba50ef-270e-4198-a20d-218c200ab92e" />
+`
 
 ---
 
 ## 🎥 Project Demo
-
-> Add your project demonstration video here.
-
-**Demo Video:**  
-`[ Add YouTube / Google Drive / Demo Video Link Here ]`
 
 ---
 
