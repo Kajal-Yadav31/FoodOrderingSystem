@@ -11,7 +11,7 @@ const OrdersNotConfirmed = () => {
 
     useEffect(() => {
         if (!adminUser) {
-            navigation('/admin-login');
+            navigate('/admin-login');
             return
         }
         fetch('http://127.0.0.1:8000/api/orders-not-confirmed/').then(res => res.json()).then(data => {

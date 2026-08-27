@@ -61,12 +61,9 @@ const Cart = () => {
 
             if (response.status === 200) {
 
-                const updatedItems = cartItems.filter(item => item.id !== id);
+                const updatedItems = cartItems.map(item => item.id === orderId ? { ...item, quantity: newQty } : item);
 
                 setCartItems(updatedItems);
-
-                setCartCount(updatedItems.length);
-
             } else {
 
                 toast.error(result.message || 'Something went wrong');
