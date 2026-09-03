@@ -134,9 +134,9 @@ const Home = () => {
                 }}
             >
 
-                {/* Dark Overlay */}
-                <div className="absolute inset-0 bg-black/40"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-black/50"></div>
 
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/20 to-transparent"></div>
                 {/* Hero Content */}
                 <div className="relative z-10 text-center px-6 max-w-4xl">
 
@@ -166,16 +166,46 @@ const Home = () => {
 
                     </form>
 
+                    {/* AI Food Assistant */}
+                    <div className="mt-7 mx-auto max-w-xl">
+                        <div className="bg-white/95 backdrop-blur-sm rounded-2xl px-6 py-5 shadow-2xl border border-white/50">
+
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+                                {/* AI Text */}
+                                <div className="text-center sm:text-left">
+                                    <h3 className="text-gray-800 text-lg font-bold">
+                                        ✨ What are you craving today?
+                                    </h3>
+
+                                    <p className="text-gray-500 text-sm mt-1">
+                                        Let AI help you find something delicious.
+                                    </p>
+                                </div>
+
+                                {/* AI Button */}
+                                <Link
+                                    to="/ai-assistant"
+                                    className="whitespace-nowrap bg-gray-900 hover:bg-black text-white px-5 py-3 rounded-xl font-semibold transition duration-300 shadow-md"
+                                >
+                                    Ask AI →
+                                </Link>
+
+                            </div>
+
+                        </div>
+                    </div>
+
                     {/* Buttons */}
                     <div className="mt-8 flex flex-wrap justify-center gap-4">
 
-                        <button className="bg-white text-red-500 hover:bg-red-500 hover:text-white px-6 py-3 rounded-xl font-semibold transition duration-300">
+                        <Link to="/cart" className="bg-white text-red-500 hover:bg-red-500 hover:text-white px-6 py-3 rounded-xl font-semibold transition duration-300">
                             Order Now
-                        </button>
+                        </Link>
 
-                        <button className="border-2 border-white text-white hover:bg-white hover:text-red-500 px-6 py-3 rounded-xl font-semibold transition duration-300">
+                        <Link to="/food-menu" className="border-2 border-white text-white hover:bg-white hover:text-red-500 px-6 py-3 rounded-xl font-semibold transition duration-300">
                             Explore Menu
-                        </button>
+                        </Link>
 
                     </div>
 

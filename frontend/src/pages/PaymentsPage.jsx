@@ -10,7 +10,7 @@ import {
     ShieldCheck,
     ArrowLeft,
     CheckCircle2,
-    Truck,
+    Truck,  
     MapPin,
     User,
     Phone,

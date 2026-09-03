@@ -38,6 +38,7 @@ import FoodList from "./pages/FoodList";
 import Wishlist from "./pages/Wishlist";
 import TrackOrder from "./pages/TrackOrder";
 import ManageReviews from "./pages/ManageReviews";
+import AIAssistant from "./AI-service/AIAssistant";
 
 function App() {
 
@@ -97,6 +98,9 @@ function App() {
 
             <Route path="/profile" element={<ProfilePage></ProfilePage>}></Route>
             <Route path="/changepassword" element={<ChangePassword></ChangePassword>}></Route>
+
+
+            <Route path="/ai-assistant" element={<AIAssistant></AIAssistant>}></Route>
 
           </Routes>
         </BrowserRouter>
