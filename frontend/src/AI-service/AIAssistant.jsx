@@ -1,13 +1,17 @@
-import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import PublicLayout from '../components/PublicLayout'
-import { toast } from 'react-toastify';
+import React, { useState, useEffect, useRef } from "react";
+import PublicLayout from "../components/PublicLayout";
+import { toast } from "react-toastify";
+import FoodCart from "../AI-service/FoodCart";
 
 const AIAssistant = () => {
 
-    const navigate = useNavigate();
+    const [message, setMessage] = useState("");
+    const [messages, setMessages] = useState([]);
+    const [isTyping, setIsTyping] = useState(false);
 
-    const [message, setMessage] = useState('');
+    const messagesEndRef = useRef(null);
+
+    const userId = localStorage.getItem("userId");
 
     const suggestedPrompts = [
         {
@@ -16,109 +20,176 @@ const AIAssistant = () => {
         },
         {
             icon: "🍕",
-            text: "Show me top rated pizzas"
+            text: "Show me pizzas under ₹500"
         },
         {
-            icon: "🌿",
-            text: "Suggest healthy food options"
+            icon: "🥘",
+            text: "Show me Punjabi dishes"
         },
         {
-            icon: "🌙",
-            text: "What's good for dinner tonight?"
+            icon: "🍝",
+            text: "Show me Italian food"
         },
         {
-            icon: "👥",
-            text: "Vegetarian food for two people"
+            icon: "🍰",
+            text: "Show me desserts under ₹300"
         }
     ];
 
-    const recentConversations = [
-        {
-            title: "Spicy food under ₹300",
-            time: "2 mins ago"
-        },
-        {
-            title: "Dinner suggestions",
-            time: "1 hour ago"
-        },
-        {
-            title: "Healthy food options",
-            time: "Yesterday"
-        }
-    ];
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({
+            behavior: "smooth"
+        });
+    };
 
-    const foodOptions = [
-        {
-            name: "Schezwan Noodles",
-            restaurant: "China Town",
-            price: "₹220",
-            rating: "4.3",
-            image: "/images/noodles.jpg"
-        },
-        {
-            name: "Paneer Chilli",
-            restaurant: "Spice Villa",
-            price: "₹280",
-            rating: "4.4",
-            image: "/images/paneer-chilli.jpg"
-        },
-        {
-            name: "Chicken 65",
-            restaurant: "Hot Bites",
-            price: "₹280",
-            rating: "4.5",
-            image: "/images/chicken-65.jpg"
-        },
-        {
-            name: "Chilli Potato",
-            restaurant: "Tasty Corner",
-            price: "₹180",
-            rating: "4.2",
-            image: "/images/chilli-potato.jpg"
+    useEffect(() => {
+
+        const conversationId = localStorage.getItem("conversation_id");
+        const userId = localStorage.getItem("user_id");
+
+        if (!conversationId || !userId) {
+            return;
         }
-    ];
+
+        fetch(
+            `http://127.0.0.1:8000/ai-assistant/chat/?conversation_id=${conversationId}&user_id=${userId}`
+        )
+            .then(response => response.json())
+            .then(data => {
+
+                const formattedMessages = data.messages.map(msg => ({
+                    id: msg.id,
+                    role: msg.role,
+                    text: msg.content
+                }));
+
+                setMessages(formattedMessages);
+            })
+            .catch(error => {
+                console.error("Error loading conversation:", error);
+            });
+
+    }, []);
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, isTyping]);
 
     const handlePromptClick = (prompt) => {
         setMessage(prompt);
     };
 
-    const handleSendMessage = () => {
+    const handleSendMessage = async () => {
 
-        if (!message.trim()) {
+        const userMessage = message.trim();
+
+        if (!userMessage) {
             toast.error("Please enter a message");
             return;
         }
 
-        console.log("User message:", message);
+        // Add user message
+        setMessages((prev) => [
+            ...prev,
+            {
+                id: Date.now(),
+                role: "user",
+                type: "text",
+                text: userMessage
+            }
+        ]);
 
-        // Later:
-        // Send message to Django AI Agent API
+        setMessage("");
+        setIsTyping(true);
 
-        setMessage('');
+        try {
+
+            const response = await fetch(
+                "http://127.0.0.1:8000/ai-assistant/chat/",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: userMessage,
+                        user_id: userId
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to get AI response");
+            }
+
+            const data = await response.json();
+
+            console.log("AI response:", data);
+
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: Date.now() + 1,
+                    role: "assistant",
+                    type:
+                        data.foods && data.foods.length > 0
+                            ? "food_results"
+                            : "text",
+                    text: data.reply,
+                    foods: data.foods || []
+                }
+            ]);
+
+        } catch (error) {
+
+            console.error(error);
+
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: Date.now() + 1,
+                    role: "assistant",
+                    type: "text",
+                    text: "Sorry, something went wrong. Please try again."
+                }
+            ]);
+
+            toast.error("Unable to connect to AI assistant");
+
+        } finally {
+            setIsTyping(false);
+        }
     };
 
     const handleKeyDown = (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+
+        if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             handleSendMessage();
         }
     };
 
+    const handleAddToCart = (food) => {
+        console.log("Add to cart:", food);
+        toast.success(`${food.item_name} selected`);
+    };
+    const handleWishlist = (food) => {
+        console.log("Add to wishlist:", food);
+        toast.success(`${food.item_name} added to wishlist`);
+    };
+
+    const handleNewConversation = () => {
+        setMessages([]);
+        setMessage("");
+    };
+
     return (
         <PublicLayout>
 
-            <div className="h-[calc(100vh-64px)] bg-gray-50 px-6 py-6">
+            <div className="h-[calc(100vh-64px)] bg-gray-50 px-4 md:px-6 py-4 md:py-6">
 
-                <div className="max-w-7xl mx-auto flex gap-6">
-
-                    {/* =====================================================
-                        LEFT SIDEBAR
-                    ====================================================== */}
-
-                    <div className="hidden lg:flex w-64 bg-white rounded-2xl shadow-sm border border-gray-100 flex-col min-h-[calc(100vh-48px)]">
-
-                        {/* AI Assistant Header */}
-
+                <div className="max-w-7xl mx-auto h-full flex gap-6">
+                    <aside className="hidden lg:flex w-64 bg-white rounded-2xl shadow-sm border border-gray-100 flex-col h-full">
                         <div className="p-6 border-b border-gray-100">
 
                             <div className="flex items-center gap-3">
@@ -140,15 +211,13 @@ const AIAssistant = () => {
                             </div>
 
                             <p className="text-sm text-gray-500 mt-4 leading-6">
-                                Your smart food companion. Ask anything about food,
-                                restaurants or orders.
+                                Your smart food companion. Ask me about
+                                dishes, prices, categories and more.
                             </p>
 
-                            {/* New Conversation */}
-
                             <button
-                                onClick={() => window.location.reload()}
-                                className="w-full mt-5 py-2.5 rounded-full border border-red-400 text-red-500 text-sm font-medium hover:bg-red-50 transition"
+                                onClick={handleNewConversation}
+                                className="w-full mt-5 py-2.5 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition"
                             >
                                 <span className="mr-2 text-lg">+</span>
                                 New Conversation
@@ -156,13 +225,10 @@ const AIAssistant = () => {
 
                         </div>
 
-
-                        {/* Suggested Prompts */}
-
                         <div className="p-5">
 
                             <h3 className="text-sm font-semibold text-gray-800 mb-4">
-                                Suggested Prompts
+                                Try asking
                             </h3>
 
                             <div className="space-y-3">
@@ -171,7 +237,9 @@ const AIAssistant = () => {
 
                                     <button
                                         key={index}
-                                        onClick={() => handlePromptClick(prompt.text)}
+                                        onClick={() =>
+                                            handlePromptClick(prompt.text)
+                                        }
                                         className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-red-200 hover:bg-red-50 transition group"
                                     >
 
@@ -191,122 +259,58 @@ const AIAssistant = () => {
 
                         </div>
 
-
-                        {/* Recent Conversations */}
-
-                        <div className="px-5 pb-5">
-
-                            <div className="border-t border-gray-100 pt-5">
-
-                                <h3 className="text-sm font-semibold text-gray-800 mb-4">
-                                    Recent Conversations
-                                </h3>
-
-                                <div className="space-y-0">
-
-                                    {recentConversations.map((conversation, index) => (
-
-                                        <button
-                                            key={index}
-                                            className="w-full text-left py-3 border-b border-gray-100 hover:bg-gray-50 transition"
-                                        >
-
-                                            <p className="text-sm text-gray-700">
-                                                {conversation.title}
-                                            </p>
-
-                                            <p className="text-xs text-gray-400 mt-1">
-                                                {conversation.time}
-                                            </p>
-
-                                        </button>
-
-                                    ))}
-
-                                </div>
-
-                                <button className="w-full text-center text-sm text-red-500 mt-5 hover:text-red-600">
-                                    View all conversations
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </div>
+                    </aside>
 
 
-                    {/* =====================================================
-                        MAIN CHAT AREA
-                    ====================================================== */}
+                    {/* =================================================
+                        MAIN CHAT
+                    ================================================= */}
 
-                    <div className="flex-1 h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+                    <main className="flex-1 h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+                        <div className="relative bg-gradient-to-r from-red-50 via-white to-white px-5 md:px-8 py-5 border-b border-gray-100">
 
+                            {messages.length === 0 ? (
 
-                        {/* =================================================
-                            AI HEADER
-                        ================================================== */}
+                                <div className="flex items-center gap-4">
 
-                        <div className="relative bg-gradient-to-r from-red-50 to-white px-8 py-6 border-b border-gray-100">
+                                    <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-red-100 flex items-center justify-center text-3xl md:text-4xl shadow-sm">
+                                        🤖
+                                    </div>
 
-                            <div className="flex items-center gap-5">
+                                    <div>
 
-                                {/* Robot */}
+                                        <h1 className="text-xl md:text-2xl font-bold text-gray-800">
+                                            Hi! 👋
+                                        </h1>
 
-                                <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center text-5xl shadow-sm">
-                                    🤖
-                                </div>
-
-                                <div>
-
-                                    <h1 className="text-2xl font-bold text-red-500">
-                                        Hi! 👋
-                                    </h1>
-
-                                    <p className="text-gray-600 mt-2 text-sm">
-                                        I'm your AI food assistant. I can help you find
-                                        the best dishes, restaurants and more.
-                                    </p>
-
-                                    <p className="text-gray-500 text-sm mt-1">
-                                        What are you craving today?
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        {/* =================================================
-                            CHAT MESSAGES
-                        ================================================== */}
-
-                        <div className="flex-1 overflow-y-auto px-8 py-6 space-y-7">
-
-
-                            {/* USER MESSAGE */}
-
-                            <div className="flex justify-end">
-
-                                <div className="max-w-md">
-
-                                    <div className="bg-red-100 text-gray-800 px-5 py-3 rounded-2xl rounded-br-md">
-
-                                        <p className="text-sm">
-                                            I want something spicy under ₹300
+                                        <p className="text-sm text-gray-500 mt-1">
+                                            I'm your AI food assistant.
+                                            Tell me what you're craving.
                                         </p>
 
-                                        <div className="flex items-center justify-end gap-2 mt-2">
+                                    </div>
 
-                                            <span className="text-xs text-gray-400">
-                                                11:30 AM
-                                            </span>
+                                </div>
 
-                                            <span className="text-red-400 text-xs">
-                                                ✓✓
-                                            </span>
+                            ) : (
+
+                                <div className="flex items-center justify-between">
+
+                                    <div className="flex items-center gap-3">
+
+                                        <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
+                                            🤖
+                                        </div>
+
+                                        <div>
+
+                                            <h2 className="font-semibold text-gray-800">
+                                                AI Food Assistant
+                                            </h2>
+
+                                            <p className="text-xs text-green-500">
+                                                ● Online
+                                            </p>
 
                                         </div>
 
@@ -314,183 +318,44 @@ const AIAssistant = () => {
 
                                 </div>
 
-                            </div>
+                            )}
 
+                        </div>
 
-                            {/* ASSISTANT MESSAGE */}
+                        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
 
-                            <div className="flex items-start gap-3">
+                            {messages.map((msg) => (
 
-                                {/* Robot avatar */}
+                                <div key={msg.id}>
+                                    {msg.role === "user" && (
 
-                                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
-                                    🤖
-                                </div>
+                                        <div className="flex justify-end">
 
+                                            <div className="max-w-[80%] md:max-w-md">
 
-                                <div className="max-w-4xl">
+                                                <div className="bg-red-500 text-white px-5 py-3 rounded-2xl rounded-br-md shadow-sm">
 
-                                    <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-tl-md p-5">
+                                                    <p className="text-sm leading-6">
+                                                        {msg.text}
+                                                    </p>
 
-                                        <p className="text-sm text-gray-700 mb-4">
-                                            Sure! 🔥 Here are some spicy dishes for you
-                                            under ₹300.
-                                        </p>
+                                                </div>
 
-
-
-                                        {/* View More */}
-
-                                        <button
-                                            className="w-full mt-4 py-2 border border-red-100 rounded-full text-sm text-red-500 hover:bg-red-50 transition"
-                                        >
-                                            View more options →
-                                        </button>
-
-                                    </div>
-
-                                    <p className="text-xs text-gray-400 mt-2">
-                                        11:31 AM
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            {/* =================================================
-                                USER MESSAGE 2
-                            ================================================== */}
-
-                            <div className="flex justify-end">
-
-                                <div className="max-w-md">
-
-                                    <div className="bg-red-100 text-gray-800 px-5 py-3 rounded-2xl rounded-br-md">
-
-                                        <p className="text-sm">
-                                            Show me details of Paneer Chilli
-                                        </p>
-
-                                        <div className="flex items-center justify-end gap-2 mt-2">
-
-                                            <span className="text-xs text-gray-400">
-                                                11:32 AM
-                                            </span>
-
-                                            <span className="text-red-400 text-xs">
-                                                ✓✓
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-                            {/* =================================================
-                                DETAILED FOOD RESPONSE
-                            ================================================== */}
-
-                            <div className="flex items-start gap-3">
-
-                                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
-                                    🤖
-                                </div>
-
-
-                                <div>
-
-                                    <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-tl-md overflow-hidden">
-
-                                        <div className="flex flex-col md:flex-row max-w-2xl">
-
-                                            {/* Food Image */}
-
-                                            <div className="md:w-64 h-56 md:h-auto bg-gray-100">
-
-                                                <img
-                                                    src="/images/paneer-chilli.jpg"
-                                                    alt="Paneer Chilli"
-                                                    className="w-full h-full object-cover"
-                                                />
-
-                                            </div>
-
-
-                                            {/* Details */}
-
-                                            <div className="p-5 flex-1">
-
-                                                <h3 className="text-xl font-bold text-gray-800">
-                                                    Paneer Chilli
-                                                </h3>
-
-                                                <p className="text-sm text-gray-500 mt-1">
-                                                    Spice Villa
-                                                </p>
-
-                                                <div className="flex items-center gap-2 mt-2">
-
-                                                    <span className="text-yellow-500">
-                                                        ⭐ 4.4
-                                                    </span>
+                                                <div className="flex justify-end items-center gap-2 mt-2">
 
                                                     <span className="text-xs text-gray-400">
-                                                        (512 reviews)
+                                                        {new Date().toLocaleTimeString(
+                                                            [],
+                                                            {
+                                                                hour: "2-digit",
+                                                                minute: "2-digit"
+                                                            }
+                                                        )}
                                                     </span>
 
-                                                </div>
-
-                                                <p className="text-lg font-bold text-gray-800 mt-3">
-                                                    ₹280
-                                                </p>
-
-                                                <p className="text-sm text-gray-500 leading-5 mt-2">
-                                                    Crispy paneer cubes cooked in spicy
-                                                    chilli sauce with bell peppers and onions.
-                                                </p>
-
-
-                                                {/* Tags */}
-
-                                                <div className="flex flex-wrap gap-2 mt-3">
-
-                                                    <span className="px-2.5 py-1 bg-red-50 text-red-500 text-xs rounded-full">
-                                                        🌶️ Spicy
+                                                    <span className="text-red-400 text-xs">
+                                                        ✓✓
                                                     </span>
-
-                                                    <span className="px-2.5 py-1 bg-green-50 text-green-600 text-xs rounded-full">
-                                                        🌿 Veg
-                                                    </span>
-
-                                                    <span className="px-2.5 py-1 bg-gray-50 text-gray-500 text-xs rounded-full">
-                                                        🕒 20-25 mins
-                                                    </span>
-
-                                                </div>
-
-
-                                                {/* Buttons */}
-
-                                                <div className="flex gap-2 mt-4">
-
-                                                    <button
-                                                        onClick={() => toast.success("Paneer Chilli added to cart")}
-                                                        className="flex-1 py-2 px-3 border border-red-400 text-red-500 rounded-lg text-sm font-medium hover:bg-red-50 transition"
-                                                    >
-                                                        Add to Cart
-                                                    </button>
-
-                                                    <button
-                                                        onClick={() => toast.info("Restaurant details")}
-                                                        className="flex-1 py-2 px-3 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition"
-                                                    >
-                                                        View Restaurant
-                                                    </button>
 
                                                 </div>
 
@@ -498,40 +363,113 @@ const AIAssistant = () => {
 
                                         </div>
 
-                                    </div>
+                                    )}
 
-                                    <p className="text-xs text-gray-400 mt-2">
-                                        11:33 AM
-                                    </p>
+                                    {msg.role === "assistant" && (
+
+                                        <div className="flex items-start gap-3">
+
+                                            <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
+                                                🤖
+                                            </div>
+
+
+                                            <div className="flex-1 min-w-0 max-w-5xl">
+                                                <div className="bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-md px-5 py-4 shadow-sm">
+
+                                                    <p className="text-sm text-gray-700 leading-6">
+                                                        {msg.text}
+                                                    </p>
+
+                                                </div>
+
+                                                {msg.type === "food_results" &&
+                                                    msg.foods?.length > 0 && (
+
+                                                        <div className="mt-4">
+
+                                                            <div className="flex items-center justify-between mb-3">
+
+                                                                <h3 className="text-sm font-semibold text-gray-800">
+                                                                    Food suggestions
+                                                                </h3>
+
+                                                                <span className="text-xs text-gray-400">
+                                                                    {msg.foods.length}{" "}
+                                                                    {msg.foods.length === 1
+                                                                        ? "item"
+                                                                        : "items"}
+                                                                </span>
+
+                                                            </div>
+
+
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+
+                                                                {msg.foods.map((food) => (
+
+                                                                    <FoodCart
+                                                                        key={food.id}
+                                                                        food={food}
+                                                                        onAddToCart={handleAddToCart}
+                                                                        onWishlist={handleWishlist}
+                                                                    />
+
+                                                                ))}
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    )}
+
+                                                <p className="text-xs text-gray-400 mt-2 ml-1">
+
+                                                    {new Date().toLocaleTimeString(
+                                                        [],
+                                                        {
+                                                            hour: "2-digit",
+                                                            minute: "2-digit"
+                                                        }
+                                                    )}
+
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+                                    )}
 
                                 </div>
 
-                            </div>
+                            ))}
 
+                            {isTyping && (
 
-                            {/* =================================================
-                                USER MESSAGE 3
-                            ================================================== */}
+                                <div className="flex items-start gap-3">
 
-                            <div className="flex justify-end">
+                                    <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
+                                        🤖
+                                    </div>
 
-                                <div className="max-w-md">
+                                    <div className="bg-gray-50 border border-gray-100 shadow-sm rounded-2xl rounded-tl-md px-5 py-4">
 
-                                    <div className="bg-red-100 text-gray-800 px-5 py-3 rounded-2xl rounded-br-md">
+                                        <div className="flex items-center gap-3">
 
-                                        <p className="text-sm">
-                                            Add it to cart
-                                        </p>
-
-                                        <div className="flex items-center justify-end gap-2 mt-2">
-
-                                            <span className="text-xs text-gray-400">
-                                                11:34 AM
+                                            <span className="text-sm text-gray-500">
+                                                Finding something delicious
                                             </span>
 
-                                            <span className="text-red-400 text-xs">
-                                                ✓✓
-                                            </span>
+                                            <div className="flex gap-1">
+
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span>
+
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]"></span>
+
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]"></span>
+
+                                            </div>
 
                                         </div>
 
@@ -539,95 +477,57 @@ const AIAssistant = () => {
 
                                 </div>
 
-                            </div>
+                            )}
 
 
-                            {/* =================================================
-                                ASSISTANT CART CONFIRMATION
-                            ================================================== */}
-
-                            <div className="flex items-start gap-3">
-
-                                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
-                                    🤖
-                                </div>
-
-                                <div>
-
-                                    <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-tl-md px-5 py-4">
-
-                                        <p className="text-sm text-gray-700">
-                                            ✅ Done! Paneer Chilli has been added to
-                                            your cart.
-                                        </p>
-
-                                        <button
-                                            onClick={() => navigate('/cart')}
-                                            className="w-full mt-3 py-2 border border-red-100 rounded-full text-sm text-red-500 hover:bg-red-50 transition"
-                                        >
-                                            🛒 View Cart
-                                        </button>
-
-                                    </div>
-
-                                    <p className="text-xs text-gray-400 mt-2">
-                                        11:34 AM
-                                    </p>
-
-                                </div>
-
-                            </div>
+                            <div ref={messagesEndRef} />
 
                         </div>
 
+                        <div className="px-4 md:px-6 pb-4 pt-2 bg-white border-t border-gray-50">
 
-                        {/* =================================================
-                            MESSAGE INPUT
-                        ================================================== */}
-
-                        <div className="px-6 pb-5 pt-2 bg-white">
-
-                            <div className="flex items-center gap-3 border border-gray-200 rounded-full px-5 py-2 shadow-sm focus-within:border-red-300 transition">
+                            <div className="flex items-center gap-3 border border-gray-200 rounded-2xl px-4 py-2 shadow-sm focus-within:border-red-300 focus-within:ring-2 focus-within:ring-red-50 transition">
 
                                 <input
                                     type="text"
                                     value={message}
-                                    onChange={(e) => setMessage(e.target.value)}
+                                    onChange={(e) =>
+                                        setMessage(e.target.value)
+                                    }
                                     onKeyDown={handleKeyDown}
-                                    placeholder="Type your message..."
-                                    className="flex-1 outline-none text-sm text-gray-700 bg-transparent py-2"
+                                    disabled={isTyping}
+                                    placeholder="Ask me about food, dishes, prices..."
+                                    className="flex-1 outline-none text-sm text-gray-700 bg-transparent py-2.5"
                                 />
 
                                 <button
-                                    className="text-gray-400 hover:text-gray-600 text-xl"
-                                    title="Attach"
-                                >
-                                    📎
-                                </button>
-
-                                <button
                                     onClick={handleSendMessage}
-                                    className="w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition shadow-sm"
+                                    disabled={
+                                        isTyping || !message.trim()
+                                    }
+                                    className="w-11 h-11 rounded-xl bg-red-500 text-white flex items-center justify-center hover:bg-red-600 active:scale-95 transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     ➤
                                 </button>
 
                             </div>
 
-                            <p className="text-center text-xs text-gray-400 mt-3">
-                                AI Assistant can make mistakes. Please verify important information.
+                            <p className="text-center text-xs text-gray-400 mt-2">
+                                AI can make mistakes. Please verify important
+                                information.
                             </p>
 
                         </div>
 
-                    </div>
+                    </main>
 
                 </div>
 
             </div>
 
         </PublicLayout>
-    )
-}
+    );
+};
 
-export default AIAssistant
+export default AIAssistant;
+

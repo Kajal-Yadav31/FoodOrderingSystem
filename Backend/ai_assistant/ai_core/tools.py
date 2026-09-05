@@ -3,7 +3,7 @@ from foodordering.models import Food, Review
 
 def search_food(action="search", query=None, max_price=None, min_price=None, category=None, food_id=None):
     if action == 'search':
-        foods = Food.objects.filter(is_available=True)
+        foods = Food.objects.filter(is_available=True).annotate(average_rating=Avg("review__rating"))
 
         if query:
             foods = foods.filter(item_name__icontains=query)
@@ -14,12 +14,12 @@ def search_food(action="search", query=None, max_price=None, min_price=None, cat
         if category:
             foods = foods.filter(category__category_name__icontains=category)
         return list(
-            foods.values("id", "item_name", "item_price", "item_description", "image", "is_available", "category__category_name")[:10]
+            foods.values("id", "item_name", "item_price", "item_description", "image", "is_available", "category__category_name", "average_rating")[:10]
         )
 
     if action == 'details':
-        food = Food.objects.filter(id=food_id).values(
-            "id", "item_name", "item_price", "item_description", "image", "is_available", "category__category_name"
+        food = Food.objects.filter(id=food_id).annotate(average_rating=Avg("review__rating")).values(
+            "id", "item_name", "item_price", "item_description", "image", "is_available", "category__category_name", "average_rating"
         ).first()
 
         if not food:
