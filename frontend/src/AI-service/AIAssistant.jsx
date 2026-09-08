@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import PublicLayout from "../components/PublicLayout";
 import { toast } from "react-toastify";
-import FoodCart from "../AI-service/FoodCart";
+import FoodCard from "./FoodCart";
 
 const AIAssistant = () => {
 
     const [message, setMessage] = useState("");
     const [messages, setMessages] = useState([]);
     const [isTyping, setIsTyping] = useState(false);
+    const [conversationId, setConversationId] = useState(null);
 
     const messagesEndRef = useRef(null);
 
@@ -43,16 +44,15 @@ const AIAssistant = () => {
     };
 
     useEffect(() => {
+        const storedConversationId =
+            localStorage.getItem("conversation_id");
 
-        const conversationId = localStorage.getItem("conversation_id");
-        const userId = localStorage.getItem("user_id");
-
-        if (!conversationId || !userId) {
+        if (!storedConversationId || !userId) {
             return;
         }
 
         fetch(
-            `http://127.0.0.1:8000/ai-assistant/chat/?conversation_id=${conversationId}&user_id=${userId}`
+            `http://127.0.0.1:8000/ai-assistant/chat/?conversation_id=${storedConversationId}&user_id=${userId}`
         )
             .then(response => response.json())
             .then(data => {
@@ -60,10 +60,17 @@ const AIAssistant = () => {
                 const formattedMessages = data.messages.map(msg => ({
                     id: msg.id,
                     role: msg.role,
-                    text: msg.content
+                    text: msg.content,
+                    type:
+                        msg.food_data && msg.food_data.length > 0
+                            ? "food_results"
+                            : "text",
+                    foods: msg.food_data || []
                 }));
 
                 setMessages(formattedMessages);
+
+                setConversationId(Number(storedConversationId));
             })
             .catch(error => {
                 console.error("Error loading conversation:", error);
@@ -113,7 +120,8 @@ const AIAssistant = () => {
                     },
                     body: JSON.stringify({
                         message: userMessage,
-                        user_id: userId
+                        user_id: userId,
+                        conversation_id: conversationId
                     })
                 }
             );
@@ -125,6 +133,14 @@ const AIAssistant = () => {
             const data = await response.json();
 
             console.log("AI response:", data);
+
+            if (data.conversation_id) {
+                setConversationId(data.conversation_id);
+                localStorage.setItem(
+                    "conversation_id",
+                    data.conversation_id
+                );
+            }
 
             setMessages((prev) => [
                 ...prev,
@@ -181,6 +197,9 @@ const AIAssistant = () => {
     const handleNewConversation = () => {
         setMessages([]);
         setMessage("");
+        setConversationId(null);
+
+        localStorage.removeItem("conversation_id");
     };
 
     return (
@@ -404,11 +423,11 @@ const AIAssistant = () => {
                                                             </div>
 
 
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                                                            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
 
                                                                 {msg.foods.map((food) => (
 
-                                                                    <FoodCart
+                                                                    <FoodCard
                                                                         key={food.id}
                                                                         food={food}
                                                                         onAddToCart={handleAddToCart}

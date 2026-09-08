@@ -22,7 +22,7 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
             {/* IMAGE */}
             <div
                 onClick={handleViewDetails}
-                className="relative h-48 overflow-hidden cursor-pointer bg-gray-100"
+                className="relative h-36 overflow-hidden cursor-pointer bg-gray-100"
             >
                 <img
                     src={imageUrl}
@@ -55,7 +55,7 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
             </div>
 
             {/* CONTENT */}
-            <div className="p-4">
+            <div className="p-3">
 
                 {/* Name + rating */}
                 <div className="flex items-start justify-between gap-3">
@@ -85,13 +85,13 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                 </div>
 
                 {/* Description */}
-                <p className="text-sm text-gray-500 mt-3 leading-5 line-clamp-2 min-h-[40px]">
+                <p className="text-sm text-gray-500 mt-2 leading-5 line-clamp-2 min-h-[40px]">
                     {food.item_description ||
                         "A delicious choice from our menu."}
                 </p>
 
                 {/* Price */}
-                <div className="flex items-center justify-between mt-4">
+                <div className="flex items-center justify-between mt-3">
 
                     <div>
                         <span className="text-xl font-bold text-gray-800">
@@ -112,7 +112,7 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                 </div>
 
                 {/* ACTIONS */}
-                <div className="flex gap-2 mt-4">
+                <div className="flex gap-2 mt-3">
 
                     <button
                         disabled={!food.is_available}

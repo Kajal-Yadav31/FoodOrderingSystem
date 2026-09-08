@@ -7,6 +7,8 @@ from .agents import run_food_agent
 from rest_framework import status
 from .agents import run_food_agent
 from foodordering.models import User
+import json
+from decimal import Decimal
 
 
 class AIAssistantView(APIView):
@@ -38,7 +40,8 @@ class AIAssistantView(APIView):
             {
                 "id": message.id,
                 "role": message.role,
-                "content": message.content
+                "content": message.content,
+                "food_data": message.food_data
             }
             for message in messages
         ]
@@ -89,16 +92,26 @@ class AIAssistantView(APIView):
             content=user_message
         )
 
-        reply = run_food_agent(user_message, conversation_id)
+        agent_result = run_food_agent(user_message, conversation_id, 
+        user_id)
+
+        reply = agent_result["reply"]
+        foods = agent_result.get("foods", [])
+
+        foods = json.loads(
+            json.dumps(foods, default=lambda x: float(x) if isinstance(x, Decimal) else x)
+        )
 
         Message.objects.create(
             conversation=conversation,
             role="assistant",
-            content=reply
+            content=reply, 
+            food_data=foods
         )
 
         return Response({
             "reply": reply,
+            "foods": foods,
             "conversation_id": conversation_id
         })
         

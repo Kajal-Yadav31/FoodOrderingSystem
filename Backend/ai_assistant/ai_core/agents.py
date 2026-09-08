@@ -15,9 +15,9 @@ client=Groq(
 groq_model = settings.GROQ_MODEL
 
 
-def run_food_agent(user_message, conversation_id):
+def run_food_agent(user_message, conversation_id, user_id):
     conv = Conversation.objects.get(id=conversation_id)
-
+    food_results = []
     conversation_messages = []
 
     for msg in conv.messages.order_by("create_at"):
@@ -45,10 +45,13 @@ def run_food_agent(user_message, conversation_id):
         except BadRequestError as e:
             print(e)
 
-            return (
-            "I'm sorry, I ran into a problem while checking your order. "
-            "Please try asking again, or rephrase your request."
-        )
+            return {
+                "reply": (
+                    "I'm sorry, I ran into a problem while checking the menu. "
+                    "Please try asking again."
+                ),
+                "foods": []
+            }
 
         assistant_message = response.choices[0].message
 
@@ -80,7 +83,16 @@ def run_food_agent(user_message, conversation_id):
                 print("Tool: ", tool_name)
                 print("Input: ", tool_input)
 
-                result = execute_tool(tool_name, tool_input)
+                result = execute_tool(tool_name, tool_input, user_id)
+                print("Result : ", result)
+
+                if tool_name == "search_food":
+
+                    if isinstance(result, list):
+                        food_results = result
+
+                    elif isinstance(result, dict):
+                        food_results = [result]
 
                 conversation_messages.append({
                     "role": "tool",
@@ -90,4 +102,7 @@ def run_food_agent(user_message, conversation_id):
             continue
         
         final_reply = assistant_message.content
-        return final_reply
+        return {
+            "reply": final_reply,
+            "foods": food_results
+        }

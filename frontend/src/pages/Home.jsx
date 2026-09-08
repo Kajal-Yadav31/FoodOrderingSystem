@@ -168,34 +168,77 @@ const Home = () => {
 
                     {/* AI Food Assistant */}
                     <div className="mt-7 mx-auto max-w-xl">
-                        <div className="bg-white/95 backdrop-blur-sm rounded-2xl px-6 py-5 shadow-2xl border border-white/50">
+                        <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-black p-[1px] shadow-xl hover:shadow-2xl transition-all duration-500">
 
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                            {/* Soft background glow */}
+                            <div className="absolute -top-16 -right-16 w-40 h-40 bg-red-500/20 rounded-full blur-3xl"></div>
+                            <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-orange-400/10 rounded-full blur-3xl"></div>
 
-                                {/* AI Text */}
-                                <div className="text-center sm:text-left">
-                                    <h3 className="text-gray-800 text-lg font-bold">
-                                        ✨ What are you craving today?
-                                    </h3>
+                            <div className="relative rounded-3xl bg-white/95 backdrop-blur-md px-6 py-5">
 
-                                    <p className="text-gray-500 text-sm mt-1">
-                                        Let AI help you find something delicious.
-                                    </p>
+                                <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+
+                                    {/* AI Icon */}
+                                    <div className="flex items-center gap-4">
+
+                                        <div className="relative flex-shrink-0">
+                                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-orange-400 flex items-center justify-center shadow-lg shadow-red-500/20">
+                                                <span className="text-2xl">✨</span>
+                                            </div>
+
+                                            {/* Online dot */}
+                                            <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></span>
+                                        </div>
+
+                                        {/* AI Text */}
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="text-gray-900 text-lg font-bold">
+                                                    What are you craving?
+                                                </h3>
+
+                                                <span className="text-[10px] font-semibold uppercase tracking-wider bg-red-50 text-red-500 px-2 py-1 rounded-full">
+                                                    AI
+                                                </span>
+                                            </div>
+
+                                            <p className="text-gray-500 text-sm mt-1">
+                                                Tell me what you're in the mood for.
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                    {/* AI Button */}
+                                    <Link
+                                        to="/ai-assistant"
+                                        className="group/button flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white px-5 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-red-500/20 hover:shadow-red-500/30 hover:-translate-y-0.5"
+                                    >
+                                        <span>Ask AI</span>
+
+                                        <span className="text-lg transition-transform duration-300 group-hover/button:translate-x-1">
+                                            →
+                                        </span>
+                                    </Link>
+
                                 </div>
 
-                                {/* AI Button */}
-                                <Link
-                                    to="/ai-assistant"
-                                    className="whitespace-nowrap bg-gray-900 hover:bg-black text-white px-5 py-3 rounded-xl font-semibold transition duration-300 shadow-md"
-                                >
-                                    Ask AI →
-                                </Link>
+                                {/* Small suggestion line */}
+                                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-center sm:justify-start gap-2 text-xs text-gray-400">
+                                    <span>Try asking:</span>
+
+                                    <span className="bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full text-gray-500">
+                                        "Something spicy 🌶️"
+                                    </span>
+
+                                    <span className="hidden sm:inline bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full text-gray-500">
+                                        "Cheapest food"
+                                    </span>
+                                </div>
 
                             </div>
-
                         </div>
                     </div>
-
                     {/* Buttons */}
                     <div className="mt-8 flex flex-wrap justify-center gap-4">
 
