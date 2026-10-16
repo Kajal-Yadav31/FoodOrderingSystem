@@ -1,47 +1,47 @@
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import foodImage from "../assets/register-user.jpg";
+import axios from 'axios'
+import { AuthContext } from '../utils/AuthProvider'
+import axiosInstance from '../utils/axiosInstance';
 import { toast } from 'react-toastify';
 
 const Login = () => {
 
-    const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const navigate = useNavigate()
+    const [error, setError] = useState('')
+    const { isLoggedIn, setIsLoggedIn, isAdmin, setIsAdmin } = useContext(AuthContext)
 
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
-        const response = await fetch('http://127.0.0.1:8000/api/login/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                email,
-                password
-            })
-        });
 
-        const data = await response.json();
+        const userData = { email, password }
+        console.log('userData==>', userData);
 
-        if (response.ok) {
+        try {
+            const response = await axios.post('http://127.0.0.1:8000/api/v1/token/', userData)
+            localStorage.setItem('accessToken', response.data.access)
+            localStorage.setItem('refreshToken', response.data.refresh)
 
-            toast.success(data.message);
+            const userResponse = await axiosInstance.get('/me/');
+            console.log('Current user:', userResponse.data);
 
-            localStorage.setItem("userId", data.userId);
-            localStorage.setItem("userName", data.userName);
+            setIsLoggedIn(true)
 
-            setTimeout(() => {
-                navigate('/');
-            }, 2000);
+            setIsAdmin(userResponse.data.is_staff);
 
-        } else {
-            toast.error(data.message);
+            toast.success("Login successfully! 🎉")
+            navigate('/')
+        } catch (error) {
+            console.error('Invalid credentials')
+            setError('Invalid credentials')
         }
-    };
+    }
 
     return (
         <PublicLayout>
@@ -112,6 +112,7 @@ const Login = () => {
                                 />
 
                             </div>
+                            {error && <div className='bg-red-200 border-red-600 p-3'>{error}</div>}
 
                             {/* FORGOT PASSWORD */}
                             <div className="flex justify-end">

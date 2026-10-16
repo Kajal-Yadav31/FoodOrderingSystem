@@ -1,54 +1,50 @@
 import React, { useState } from 'react'
+import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import foodImage from "../assets/login-user.jpg";
 import { toast } from 'react-toastify';
 import PublicLayout from './PublicLayout'
 
 const Register = () => {
-
+    const [username, setUsername] = useState('')
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [password2, setPassword2] = useState('')
+    const [errors, setErrors] = useState({})
     const navigate = useNavigate();
 
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-
-    const handleRegister = async (e) => {
+    const handleRegistration = async (e) => {
         e.preventDefault();
 
-        if (password !== confirmPassword) {
-            toast.error("Passwords do not match");
-            return;
+
+        const userData = {
+            username, email, password, password2
         }
 
-        const response = await fetch('http://127.0.0.1:8000/api/register/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                first_name: firstName,
-                last_name: lastName,
-                email,
-                password
-            })
-        });
+        try {
+            const response = await axios.post(
+                'http://127.0.0.1:8000/api/v1/register/',
+                userData
+            )
+            setErrors({})
 
-        const data = await response.json();
-
-        if (response.ok) {
-            toast.success(data.message);
+            toast.success("Account created successfully! 🎉")
 
             setTimeout(() => {
-                navigate('/login');
-            }, 2000);
+                navigate('/login')
+            }, 1500)
+        } catch (error) {
+            console.error('Registration error:', error);
 
-        } else {
-            toast.error(data.message);
+            if (error.response) {
+                setErrors(error.response.data);
+            } else {
+                setErrors({
+                    general: 'Unable to connect to the server.'
+                });
+            }
         }
-    };
-
+    }
 
     return (
         <PublicLayout>
@@ -107,7 +103,7 @@ const Register = () => {
                             </p>
 
                             {/* FORM */}
-                            <form onSubmit={handleRegister} className="mt-8 space-y-5">
+                            <form onSubmit={handleRegistration} className="mt-8 space-y-5">
 
                                 {/* FIRST + LAST NAME */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -115,35 +111,16 @@ const Register = () => {
                                     <div>
 
                                         <label className="block mb-2 text-sm font-semibold text-gray-700">
-                                            First Name
+                                            Full Name
                                         </label>
 
                                         <input
                                             type="text"
-                                            value={firstName}
-                                            onChange={(e) => setFirstName(e.target.value)}
-                                            placeholder="Enter first name"
+                                            placeholder='Enter Username' value={username} onChange={(e) => setUsername(e.target.value)}
                                             required
                                             className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                         />
-
-                                    </div>
-
-                                    <div>
-
-                                        <label className="block mb-2 text-sm font-semibold text-gray-700">
-                                            Last Name
-                                        </label>
-
-                                        <input
-                                            type="text"
-                                            value={lastName}
-                                            onChange={(e) => setLastName(e.target.value)}
-                                            placeholder="Enter last name"
-                                            required
-                                            className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
-                                        />
-
+                                        <small>{errors.username && <div className='text-danger'>{errors.username}</div>}</small>
                                     </div>
 
                                 </div>
@@ -157,9 +134,8 @@ const Register = () => {
 
                                     <input
                                         type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="Enter your email"
+                                        value={email} onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="Enter your Email"
                                         required
                                         className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                     />
@@ -181,6 +157,7 @@ const Register = () => {
                                         required
                                         className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                     />
+                                    <small>{errors.password && <div className='text-danger'>{errors.password}</div>}</small>
 
                                 </div>
 
@@ -193,13 +170,13 @@ const Register = () => {
 
                                     <input
                                         type="password"
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        value={password2}
+                                        onChange={(e) => setPassword2(e.target.value)}
                                         placeholder="Confirm password"
                                         required
                                         className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                     />
-
+                                    <small>{errors.password2 && <div className='text-danger'>{errors.password2}</div>}</small>
                                 </div>
 
                                 {/* BUTTON */}

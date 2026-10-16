@@ -612,7 +612,7 @@ The main API modules are:
 | DELETE | `/api/delete-food/<id>/` | Delete food |
 | GET | `/api/food_search/` | Search food |
 | GET | `/api/random_foods/` | Get random foods |
-
+e
 ---
 
 ## 4.5 Cart APIs

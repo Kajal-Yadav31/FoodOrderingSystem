@@ -1,0 +1,1698 @@
+[
+  {
+    "model": "foodordering.category",
+    "pk": 1,
+    "fields": {
+      "category_name": "Burgers",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 2,
+    "fields": {
+      "category_name": "Pizza",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 3,
+    "fields": {
+      "category_name": "Indian Main Course",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 4,
+    "fields": {
+      "category_name": "South Indian",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 5,
+    "fields": {
+      "category_name": "Chinese",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 6,
+    "fields": {
+      "category_name": "Pasta",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 7,
+    "fields": {
+      "category_name": "Sandwiches and Wraps",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 8,
+    "fields": {
+      "category_name": "Starters",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 9,
+    "fields": {
+      "category_name": "Street Food",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 10,
+    "fields": {
+      "category_name": "Desserts",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 11,
+    "fields": {
+      "category_name": "Sweets",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 12,
+    "fields": {
+      "category_name": "Ice Cream and Frozen Desserts",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 13,
+    "fields": {
+      "category_name": "Beverages",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 14,
+    "fields": {
+      "category_name": "Salads and Healthy Bowls",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 15,
+    "fields": {
+      "category_name": "Biryani and Rice",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.category",
+    "pk": 16,
+    "fields": {
+      "category_name": "Momos",
+      "create_date": "2026-10-02T00:00:00Z"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 1,
+    "fields": {
+      "category": 1,
+      "item_name": "Classic Veg Burger",
+      "item_price": "119.00",
+      "item_description": "Vegetarian burger with lettuce, tomato, and house sauce.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 2,
+    "fields": {
+      "category": 1,
+      "item_name": "Paneer Tikka Burger",
+      "item_price": "179.00",
+      "item_description": "Grilled paneer tikka patty with mint sauce and onions.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 3,
+    "fields": {
+      "category": 1,
+      "item_name": "Aloo Tikki Burger",
+      "item_price": "99.00",
+      "item_description": "Crispy potato patty with tangy chutneys.",
+      "image": "",
+      "item_quantity": 30,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 4,
+    "fields": {
+      "category": 1,
+      "item_name": "Mushroom Swiss Burger",
+      "item_price": "189.00",
+      "item_description": "Sauteed mushrooms, cheese, and a toasted bun.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 5,
+    "fields": {
+      "category": 1,
+      "item_name": "Double Cheese Burger",
+      "item_price": "169.00",
+      "item_description": "Double cheese with lettuce and tomato.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 6,
+    "fields": {
+      "category": 1,
+      "item_name": "Crispy Chicken Burger",
+      "item_price": "199.00",
+      "item_description": "Crispy chicken fillet with lettuce and mayo.",
+      "image": "",
+      "item_quantity": 16,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 7,
+    "fields": {
+      "category": 1,
+      "item_name": "Grilled Chicken Burger",
+      "item_price": "219.00",
+      "item_description": "Grilled chicken patty with smoky sauce.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 8,
+    "fields": {
+      "category": 1,
+      "item_name": "Spicy Chicken Burger",
+      "item_price": "229.00",
+      "item_description": "Spiced chicken patty with chilli sauce.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 9,
+    "fields": {
+      "category": 2,
+      "item_name": "Margherita Pizza",
+      "item_price": "199.00",
+      "item_description": "Classic pizza with tomato sauce, mozzarella, and basil.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 10,
+    "fields": {
+      "category": 2,
+      "item_name": "Farmhouse Pizza",
+      "item_price": "299.00",
+      "item_description": "Pizza topped with capsicum, onion, tomato, and mushrooms.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 11,
+    "fields": {
+      "category": 2,
+      "item_name": "Paneer Tikka Pizza",
+      "item_price": "329.00",
+      "item_description": "Pizza with paneer tikka, peppers, and mint drizzle.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 12,
+    "fields": {
+      "category": 2,
+      "item_name": "Corn and Cheese Pizza",
+      "item_price": "249.00",
+      "item_description": "Sweet corn and mozzarella on a thin crust.",
+      "image": "",
+      "item_quantity": 17,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 13,
+    "fields": {
+      "category": 2,
+      "item_name": "Four Cheese Pizza",
+      "item_price": "359.00",
+      "item_description": "Pizza with a blend of four cheeses.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 14,
+    "fields": {
+      "category": 2,
+      "item_name": "Peri Peri Chicken Pizza",
+      "item_price": "369.00",
+      "item_description": "Chicken pieces with peri peri seasoning.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 15,
+    "fields": {
+      "category": 2,
+      "item_name": "Chicken Tikka Pizza",
+      "item_price": "379.00",
+      "item_description": "Tandoori chicken tikka with onion and peppers.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 16,
+    "fields": {
+      "category": 2,
+      "item_name": "BBQ Chicken Pizza",
+      "item_price": "389.00",
+      "item_description": "Barbecue chicken, onion, and mozzarella.",
+      "image": "",
+      "item_quantity": 7,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 17,
+    "fields": {
+      "category": 3,
+      "item_name": "Paneer Butter Masala",
+      "item_price": "279.00",
+      "item_description": "Paneer cubes in a creamy tomato and butter gravy.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 18,
+    "fields": {
+      "category": 3,
+      "item_name": "Shahi Paneer",
+      "item_price": "289.00",
+      "item_description": "Paneer in a rich mildly sweet cashew gravy.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 19,
+    "fields": {
+      "category": 3,
+      "item_name": "Dal Makhani",
+      "item_price": "229.00",
+      "item_description": "Slow-cooked black lentils in a creamy gravy.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 20,
+    "fields": {
+      "category": 3,
+      "item_name": "Chole Masala",
+      "item_price": "199.00",
+      "item_description": "Chickpeas cooked with onion, tomato, and spices.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 21,
+    "fields": {
+      "category": 3,
+      "item_name": "Kadai Paneer",
+      "item_price": "279.00",
+      "item_description": "Paneer and peppers in a spiced kadai masala.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 22,
+    "fields": {
+      "category": 3,
+      "item_name": "Mix Veg Curry",
+      "item_price": "219.00",
+      "item_description": "Seasonal vegetables cooked in Indian spices.",
+      "image": "",
+      "item_quantity": 16,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 23,
+    "fields": {
+      "category": 3,
+      "item_name": "Chicken Curry",
+      "item_price": "299.00",
+      "item_description": "Chicken pieces in a traditional onion-tomato gravy.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 24,
+    "fields": {
+      "category": 3,
+      "item_name": "Butter Chicken",
+      "item_price": "329.00",
+      "item_description": "Tandoori chicken in a creamy tomato gravy.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 25,
+    "fields": {
+      "category": 3,
+      "item_name": "Chicken Tikka Masala",
+      "item_price": "339.00",
+      "item_description": "Grilled chicken in a spiced creamy gravy.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 26,
+    "fields": {
+      "category": 3,
+      "item_name": "Mutton Rogan Josh",
+      "item_price": "399.00",
+      "item_description": "Mutton cooked with aromatic Kashmiri spices.",
+      "image": "",
+      "item_quantity": 6,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 27,
+    "fields": {
+      "category": 4,
+      "item_name": "Masala Dosa",
+      "item_price": "119.00",
+      "item_description": "Crispy dosa filled with spiced potato masala.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 28,
+    "fields": {
+      "category": 4,
+      "item_name": "Plain Dosa",
+      "item_price": "89.00",
+      "item_description": "Crispy fermented rice and lentil crepe.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 29,
+    "fields": {
+      "category": 4,
+      "item_name": "Idli Sambar",
+      "item_price": "79.00",
+      "item_description": "Steamed rice cakes served with sambar and chutney.",
+      "image": "",
+      "item_quantity": 30,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 30,
+    "fields": {
+      "category": 4,
+      "item_name": "Medu Vada",
+      "item_price": "89.00",
+      "item_description": "Crispy lentil doughnuts served with chutney.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 31,
+    "fields": {
+      "category": 4,
+      "item_name": "Uttapam",
+      "item_price": "129.00",
+      "item_description": "Soft rice pancake topped with onion and tomato.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 32,
+    "fields": {
+      "category": 4,
+      "item_name": "Pongal",
+      "item_price": "109.00",
+      "item_description": "Comforting rice and lentil dish with mild spices.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 33,
+    "fields": {
+      "category": 5,
+      "item_name": "Veg Hakka Noodles",
+      "item_price": "169.00",
+      "item_description": "Stir-fried noodles with vegetables and soy seasoning.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 34,
+    "fields": {
+      "category": 5,
+      "item_name": "Veg Fried Rice",
+      "item_price": "159.00",
+      "item_description": "Fried rice with mixed vegetables.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 35,
+    "fields": {
+      "category": 5,
+      "item_name": "Chilli Paneer",
+      "item_price": "219.00",
+      "item_description": "Paneer tossed with peppers, onion, and chilli sauce.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 36,
+    "fields": {
+      "category": 5,
+      "item_name": "Veg Manchurian",
+      "item_price": "189.00",
+      "item_description": "Vegetable dumplings in a tangy Indo-Chinese sauce.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 37,
+    "fields": {
+      "category": 5,
+      "item_name": "Crispy Corn Chilli Pepper",
+      "item_price": "179.00",
+      "item_description": "Crispy corn tossed with pepper and chilli.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 38,
+    "fields": {
+      "category": 5,
+      "item_name": "Chicken Hakka Noodles",
+      "item_price": "219.00",
+      "item_description": "Stir-fried noodles with chicken and vegetables.",
+      "image": "",
+      "item_quantity": 11,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 39,
+    "fields": {
+      "category": 5,
+      "item_name": "Chicken Fried Rice",
+      "item_price": "209.00",
+      "item_description": "Fried rice with chicken, egg, and vegetables.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 40,
+    "fields": {
+      "category": 5,
+      "item_name": "Chilli Chicken",
+      "item_price": "249.00",
+      "item_description": "Chicken bites tossed in spicy Indo-Chinese sauce.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 41,
+    "fields": {
+      "category": 6,
+      "item_name": "Arrabbiata Pasta",
+      "item_price": "229.00",
+      "item_description": "Pasta in a spicy tomato and garlic sauce.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 42,
+    "fields": {
+      "category": 6,
+      "item_name": "Alfredo White Sauce Pasta",
+      "item_price": "249.00",
+      "item_description": "Creamy white sauce pasta with herbs.",
+      "image": "",
+      "item_quantity": 13,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 43,
+    "fields": {
+      "category": 6,
+      "item_name": "Pesto Pasta",
+      "item_price": "269.00",
+      "item_description": "Pasta tossed with basil pesto and cheese.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 44,
+    "fields": {
+      "category": 6,
+      "item_name": "Mac and Cheese",
+      "item_price": "219.00",
+      "item_description": "Macaroni in a creamy cheese sauce.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 45,
+    "fields": {
+      "category": 6,
+      "item_name": "Chicken Alfredo Pasta",
+      "item_price": "299.00",
+      "item_description": "Creamy pasta with grilled chicken.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 46,
+    "fields": {
+      "category": 7,
+      "item_name": "Grilled Veg Sandwich",
+      "item_price": "129.00",
+      "item_description": "Grilled sandwich with vegetables and green chutney.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 47,
+    "fields": {
+      "category": 7,
+      "item_name": "Paneer Tikka Wrap",
+      "item_price": "179.00",
+      "item_description": "Paneer tikka wrapped with salad and mint sauce.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 48,
+    "fields": {
+      "category": 7,
+      "item_name": "Falafel Wrap",
+      "item_price": "169.00",
+      "item_description": "Falafel, lettuce, and tahini-style sauce in a wrap.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 49,
+    "fields": {
+      "category": 7,
+      "item_name": "Corn Cheese Sandwich",
+      "item_price": "149.00",
+      "item_description": "Sweet corn and cheese in toasted bread.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 50,
+    "fields": {
+      "category": 7,
+      "item_name": "Chicken Club Sandwich",
+      "item_price": "219.00",
+      "item_description": "Layered sandwich with chicken and fresh vegetables.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 51,
+    "fields": {
+      "category": 7,
+      "item_name": "Chicken Shawarma Wrap",
+      "item_price": "229.00",
+      "item_description": "Spiced chicken with salad and garlic sauce.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 52,
+    "fields": {
+      "category": 8,
+      "item_name": "Paneer Tikka",
+      "item_price": "239.00",
+      "item_description": "Marinated paneer grilled with peppers and spices.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 53,
+    "fields": {
+      "category": 8,
+      "item_name": "Hara Bhara Kebab",
+      "item_price": "179.00",
+      "item_description": "Spinach and green pea patties with Indian spices.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 54,
+    "fields": {
+      "category": 8,
+      "item_name": "Tandoori Mushroom",
+      "item_price": "199.00",
+      "item_description": "Mushrooms marinated and roasted in a tandoor-style oven.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 55,
+    "fields": {
+      "category": 8,
+      "item_name": "Cheese Corn Balls",
+      "item_price": "169.00",
+      "item_description": "Crispy cheese and sweet corn bites.",
+      "image": "",
+      "item_quantity": 13,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 56,
+    "fields": {
+      "category": 8,
+      "item_name": "Chicken Tikka",
+      "item_price": "269.00",
+      "item_description": "Yogurt-marinated chicken grilled with spices.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 57,
+    "fields": {
+      "category": 8,
+      "item_name": "Seekh Kebab",
+      "item_price": "289.00",
+      "item_description": "Spiced minced meat kebabs grilled until tender.",
+      "image": "",
+      "item_quantity": 7,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 58,
+    "fields": {
+      "category": 8,
+      "item_name": "Fish Tikka",
+      "item_price": "299.00",
+      "item_description": "Fish pieces marinated with spices and grilled.",
+      "image": "",
+      "item_quantity": 6,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 59,
+    "fields": {
+      "category": 9,
+      "item_name": "Pani Puri",
+      "item_price": "69.00",
+      "item_description": "Crisp puris served with tangy spiced water and fillings.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 60,
+    "fields": {
+      "category": 9,
+      "item_name": "Aloo Tikki Chaat",
+      "item_price": "99.00",
+      "item_description": "Potato patties topped with yogurt and chutneys.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 61,
+    "fields": {
+      "category": 9,
+      "item_name": "Papdi Chaat",
+      "item_price": "89.00",
+      "item_description": "Crisp papdi with potatoes, yogurt, and chutneys.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 62,
+    "fields": {
+      "category": 9,
+      "item_name": "Pav Bhaji",
+      "item_price": "129.00",
+      "item_description": "Spiced mashed vegetable curry served with pav.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 63,
+    "fields": {
+      "category": 9,
+      "item_name": "Samosa",
+      "item_price": "35.00",
+      "item_description": "Crispy pastry filled with spiced potato and peas.",
+      "image": "",
+      "item_quantity": 40,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 64,
+    "fields": {
+      "category": 9,
+      "item_name": "Vada Pav",
+      "item_price": "59.00",
+      "item_description": "Potato fritter in a bun with chutneys.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 65,
+    "fields": {
+      "category": 9,
+      "item_name": "Dahi Bhalla",
+      "item_price": "109.00",
+      "item_description": "Lentil dumplings topped with yogurt and chutneys.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 66,
+    "fields": {
+      "category": 10,
+      "item_name": "Chocolate Brownie",
+      "item_price": "99.00",
+      "item_description": "Rich chocolate brownie.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 67,
+    "fields": {
+      "category": 10,
+      "item_name": "Chocolate Lava Cake",
+      "item_price": "149.00",
+      "item_description": "Warm chocolate cake with a molten centre.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 68,
+    "fields": {
+      "category": 10,
+      "item_name": "Red Velvet Cake Slice",
+      "item_price": "139.00",
+      "item_description": "Soft red velvet cake with cream cheese-style frosting.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 69,
+    "fields": {
+      "category": 10,
+      "item_name": "Chocolate Truffle Pastry",
+      "item_price": "119.00",
+      "item_description": "Chocolate pastry layered with truffle cream.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 70,
+    "fields": {
+      "category": 10,
+      "item_name": "New York Cheesecake",
+      "item_price": "179.00",
+      "item_description": "Creamy baked cheesecake with a biscuit base.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 71,
+    "fields": {
+      "category": 10,
+      "item_name": "Tiramisu",
+      "item_price": "189.00",
+      "item_description": "Coffee-flavoured layered dessert.",
+      "image": "",
+      "item_quantity": 7,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 72,
+    "fields": {
+      "category": 10,
+      "item_name": "Gulab Jamun Cheesecake",
+      "item_price": "199.00",
+      "item_description": "Fusion dessert combining cheesecake and gulab jamun flavours.",
+      "image": "",
+      "item_quantity": 6,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 73,
+    "fields": {
+      "category": 11,
+      "item_name": "Gulab Jamun",
+      "item_price": "69.00",
+      "item_description": "Soft milk-solid dumplings soaked in sugar syrup.",
+      "image": "",
+      "item_quantity": 25,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 74,
+    "fields": {
+      "category": 11,
+      "item_name": "Rasgulla",
+      "item_price": "69.00",
+      "item_description": "Soft chenna balls in light sugar syrup.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 75,
+    "fields": {
+      "category": 11,
+      "item_name": "Rasmalai",
+      "item_price": "99.00",
+      "item_description": "Soft chenna patties in sweetened saffron milk.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 76,
+    "fields": {
+      "category": 11,
+      "item_name": "Kaju Katli",
+      "item_price": "149.00",
+      "item_description": "Thin cashew fudge garnished with edible silver leaf.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 77,
+    "fields": {
+      "category": 11,
+      "item_name": "Motichoor Ladoo",
+      "item_price": "79.00",
+      "item_description": "Small gram-flour pearls shaped into a sweet ladoo.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 78,
+    "fields": {
+      "category": 11,
+      "item_name": "Jalebi",
+      "item_price": "59.00",
+      "item_description": "Crispy spirals soaked in sugar syrup.",
+      "image": "",
+      "item_quantity": 22,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 79,
+    "fields": {
+      "category": 11,
+      "item_name": "Gajar Ka Halwa",
+      "item_price": "109.00",
+      "item_description": "Carrot pudding with milk, nuts, and cardamom.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 80,
+    "fields": {
+      "category": 11,
+      "item_name": "Moong Dal Halwa",
+      "item_price": "129.00",
+      "item_description": "Rich lentil dessert cooked with ghee and sugar.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 81,
+    "fields": {
+      "category": 12,
+      "item_name": "Vanilla Ice Cream",
+      "item_price": "79.00",
+      "item_description": "Classic vanilla-flavoured ice cream.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 82,
+    "fields": {
+      "category": 12,
+      "item_name": "Chocolate Ice Cream",
+      "item_price": "89.00",
+      "item_description": "Chocolate ice cream with cocoa flavour.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 83,
+    "fields": {
+      "category": 12,
+      "item_name": "Mango Ice Cream",
+      "item_price": "99.00",
+      "item_description": "Mango-flavoured ice cream.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 84,
+    "fields": {
+      "category": 12,
+      "item_name": "Brownie with Ice Cream",
+      "item_price": "159.00",
+      "item_description": "Chocolate brownie served with vanilla ice cream.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 85,
+    "fields": {
+      "category": 12,
+      "item_name": "Kesar Pista Kulfi",
+      "item_price": "89.00",
+      "item_description": "Indian frozen dessert with saffron and pistachio.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 86,
+    "fields": {
+      "category": 12,
+      "item_name": "Matka Kulfi",
+      "item_price": "99.00",
+      "item_description": "Traditional kulfi served in a small clay-pot style presentation.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 87,
+    "fields": {
+      "category": 12,
+      "item_name": "Strawberry Sorbet",
+      "item_price": "109.00",
+      "item_description": "Frozen strawberry dessert.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 88,
+    "fields": {
+      "category": 13,
+      "item_name": "Masala Chai",
+      "item_price": "35.00",
+      "item_description": "Indian tea brewed with milk and warming spices.",
+      "image": "",
+      "item_quantity": 40,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 89,
+    "fields": {
+      "category": 13,
+      "item_name": "Filter Coffee",
+      "item_price": "49.00",
+      "item_description": "South Indian-style coffee with milk.",
+      "image": "",
+      "item_quantity": 30,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 90,
+    "fields": {
+      "category": 13,
+      "item_name": "Cold Coffee",
+      "item_price": "99.00",
+      "item_description": "Chilled coffee blended with milk.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 91,
+    "fields": {
+      "category": 13,
+      "item_name": "Mango Lassi",
+      "item_price": "89.00",
+      "item_description": "Yogurt-based mango drink.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 92,
+    "fields": {
+      "category": 13,
+      "item_name": "Sweet Lassi",
+      "item_price": "69.00",
+      "item_description": "Chilled sweet yogurt drink.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 93,
+    "fields": {
+      "category": 13,
+      "item_name": "Fresh Lime Soda",
+      "item_price": "59.00",
+      "item_description": "Lime drink served sweet, salted, or mixed.",
+      "image": "",
+      "item_quantity": 22,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 94,
+    "fields": {
+      "category": 13,
+      "item_name": "Iced Lemon Tea",
+      "item_price": "69.00",
+      "item_description": "Chilled tea with lemon.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 95,
+    "fields": {
+      "category": 13,
+      "item_name": "Chocolate Milkshake",
+      "item_price": "119.00",
+      "item_description": "Milkshake blended with chocolate.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 96,
+    "fields": {
+      "category": 14,
+      "item_name": "Classic Garden Salad",
+      "item_price": "129.00",
+      "item_description": "Fresh seasonal vegetables with lemon dressing.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 97,
+    "fields": {
+      "category": 14,
+      "item_name": "Chickpea Protein Bowl",
+      "item_price": "189.00",
+      "item_description": "Chickpeas, vegetables, and a light dressing.",
+      "image": "",
+      "item_quantity": 10,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 98,
+    "fields": {
+      "category": 14,
+      "item_name": "Paneer Tikka Bowl",
+      "item_price": "219.00",
+      "item_description": "Paneer tikka served with vegetables and rice.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 99,
+    "fields": {
+      "category": 14,
+      "item_name": "Grilled Chicken Salad",
+      "item_price": "249.00",
+      "item_description": "Grilled chicken with greens and vegetables.",
+      "image": "",
+      "item_quantity": 9,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 100,
+    "fields": {
+      "category": 15,
+      "item_name": "Veg Biryani",
+      "item_price": "199.00",
+      "item_description": "Fragrant rice cooked with vegetables and whole spices.",
+      "image": "",
+      "item_quantity": 16,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 101,
+    "fields": {
+      "category": 15,
+      "item_name": "Paneer Biryani",
+      "item_price": "229.00",
+      "item_description": "Spiced rice with paneer and herbs.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 102,
+    "fields": {
+      "category": 15,
+      "item_name": "Jeera Rice",
+      "item_price": "129.00",
+      "item_description": "Basmati rice tempered with cumin.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 103,
+    "fields": {
+      "category": 15,
+      "item_name": "Chicken Biryani",
+      "item_price": "279.00",
+      "item_description": "Aromatic rice layered with spiced chicken.",
+      "image": "",
+      "item_quantity": 14,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 104,
+    "fields": {
+      "category": 15,
+      "item_name": "Mutton Biryani",
+      "item_price": "349.00",
+      "item_description": "Fragrant rice cooked with spiced mutton.",
+      "image": "",
+      "item_quantity": 7,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 105,
+    "fields": {
+      "category": 15,
+      "item_name": "Egg Biryani",
+      "item_price": "219.00",
+      "item_description": "Spiced rice served with boiled eggs.",
+      "image": "",
+      "item_quantity": 11,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 106,
+    "fields": {
+      "category": 16,
+      "item_name": "Veg Steamed Momos",
+      "item_price": "99.00",
+      "item_description": "Steamed dumplings filled with vegetables.",
+      "image": "",
+      "item_quantity": 20,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 107,
+    "fields": {
+      "category": 16,
+      "item_name": "Paneer Momos",
+      "item_price": "129.00",
+      "item_description": "Dumplings filled with seasoned paneer.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 108,
+    "fields": {
+      "category": 16,
+      "item_name": "Tandoori Veg Momos",
+      "item_price": "149.00",
+      "item_description": "Vegetable dumplings coated with tandoori spices.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 109,
+    "fields": {
+      "category": 16,
+      "item_name": "Veg Fried Momos",
+      "item_price": "119.00",
+      "item_description": "Crispy fried vegetable dumplings.",
+      "image": "",
+      "item_quantity": 15,
+      "is_available": true,
+      "food_type": "veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 110,
+    "fields": {
+      "category": 16,
+      "item_name": "Chicken Steamed Momos",
+      "item_price": "139.00",
+      "item_description": "Steamed dumplings filled with chicken.",
+      "image": "",
+      "item_quantity": 18,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 111,
+    "fields": {
+      "category": 16,
+      "item_name": "Chicken Fried Momos",
+      "item_price": "159.00",
+      "item_description": "Fried chicken dumplings with dipping sauce.",
+      "image": "",
+      "item_quantity": 12,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  },
+  {
+    "model": "foodordering.food",
+    "pk": 112,
+    "fields": {
+      "category": 16,
+      "item_name": "Tandoori Chicken Momos",
+      "item_price": "179.00",
+      "item_description": "Chicken momos coated in tandoori marinade.",
+      "image": "",
+      "item_quantity": 8,
+      "is_available": true,
+      "food_type": "non_veg"
+    }
+  }
+]

@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class User(models.Model):
     first_name = models.CharField(max_length=50)
@@ -21,6 +22,12 @@ class Category(models.Model):
 
 
 class Food(models.Model):
+
+    FOOD_TYPE_CHOICES = [
+        ("veg", "Vegetarian"),
+        ("non_veg", "Non-Vegetarian"),
+    ]
+
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     item_name = models.CharField(max_length=100)
     item_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -28,6 +35,7 @@ class Food(models.Model):
     image = models.ImageField(upload_to='food_images/', null=True, blank=True)
     item_quantity = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)
+    food_type = models.CharField(max_length=10, choices=FOOD_TYPE_CHOICES, default="veg")
 
     def __str__(self):
         return f"{self.item_name} - ({self.item_quantity})"
@@ -75,7 +83,7 @@ class FoodTracking(models.Model):
     status_time = models.DateTimeField(auto_now_add=True)
     order_cancelled_by_user = models.BooleanField(null=False)
 
-    def ___str___(self):
+    def __str__(self):
         return f"{self.order} - {self.status}"
 
 class PaymentDetail(models.Model):
@@ -94,11 +102,17 @@ class PaymentDetail(models.Model):
 
     def __str__(self):
         return f"{self.order_number} ({self.payment_mode})"
+
     
 class Review(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     food = models.ForeignKey(Food, on_delete=models.CASCADE)
-    rating = models.PositiveIntegerField(default=1)
+    rating = models.PositiveIntegerField(
+    validators=[
+        MinValueValidator(1),
+        MaxValueValidator(5)
+    ]
+)
     comment = models.TextField(null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -117,4 +131,6 @@ class Wishlist(models.Model):
     def __str__(self):
         return f"{self.user.first_name} - {self.food.item_name}"
 
-    
+
+
+
