@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import PublicLayout from '../components/PublicLayout'
-import heroBg from "../assets/bg-image1.jpg";
 import { Link, useNavigate } from 'react-router-dom';
 import {
-    ShoppingCart, CircleOff, Ban, Heart
+    ShoppingCart, Ban, Heart
 } from "lucide-react";
 import Slider from 'rc-slider'
 import 'rc-slider/assets/index.css'
+import { toast } from 'react-toastify';
+import FoodTypeBadge from "../components/FoodTypeBadge";
+import axiosInstance from '../utils/axiosInstance';
+import { AuthContext } from '../utils/AuthProvider';
+import { useWishlist } from "../context/WishlistContext";
+
 
 
 const FoodList = () => {
@@ -16,6 +21,10 @@ const FoodList = () => {
     const [search, setSearch] = useState('')
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('All')
+    const [wishlist, setWishlist] = useState([])
+
+    const { setWishlistCount } = useWishlist();
+    const { isLoggedIn } = useContext(AuthContext);
 
     const [minPrice, setMinPrice] = useState(0)
     const [maxPrice, setMaxPrice] = useState(500)
@@ -122,6 +131,60 @@ const FoodList = () => {
         setSortBy(value);
         applyFilters(search, selectedCategory, minPrice, maxPrice, value);
     }
+
+    useEffect(() => {
+        const fetchWishlist = async () => {
+            if (!isLoggedIn) {
+                setWishlist([])
+                setWishlistCount(0)
+                return;
+            }
+            try {
+                const response = await axiosInstance.get("/wishlist/")
+                const wishlistIds = response.data.map((food) => Number(food.id))
+                setWishlist(wishlistIds)
+                setWishlistCount(wishlistIds.length)
+            } catch (error) {
+                console.error("Failed to fetch wishlist:", error)
+            }
+        }
+        fetchWishlist();
+    }, [isLoggedIn, setWishlistCount]);
+
+
+    const toggleWishlist = async (e, foodId) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!isLoggedIn) {
+            toast.info("Please log in to use wishlist");
+            return;
+        }
+
+        foodId = Number(foodId);
+
+        const isWishlisted = wishlist.includes(foodId);
+        const endpoint = isWishlisted ? "wishlist/remove/" : "wishlist/add/";
+        try {
+            const response = await axiosInstance.post(endpoint, { food_id: foodId, })
+
+            setWishlist((prev) => {
+                let updated;
+
+                if (isWishlisted) {
+                    updated = prev.filter((id) => id !== foodId);
+                } else {
+                    updated = prev.includes(foodId) ? prev : [...prev, foodId]
+                }
+                setWishlistCount(updated.length);
+                return updated;
+            });
+            toast.success(isWishlisted ? "Removed from wishlist" : response.data.message || "Added to wishlist");
+        } catch (error) {
+            console.error("Wishlist update failed:", error);
+            toast.error(error.response?.data?.message || error.response?.data?.error || "Failed to update wishlist");
+        }
+    };
 
     return (
         <PublicLayout>
@@ -515,6 +578,9 @@ const FoodList = () => {
                                     >
 
                                         <div className="relative overflow-hidden">
+                                            <div className="absolute top-4 left-4 z-10">
+                                                <FoodTypeBadge foodType={food.food_type} />
+                                            </div>
 
                                             <img
                                                 src={`http://127.0.0.1:8000${food.image}`}
@@ -522,36 +588,32 @@ const FoodList = () => {
                                                 className="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
                                             />
 
-                                            {/* Wishlist Button */}
-
-                                            <button
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                }}
-                                                className="
-             absolute
-        top-4
-        right-4
-        flex
-        items-center
-        justify-center
-        w-12
-        h-12
-        rounded-full
-        bg-white/70
-        backdrop-blur-lg
-        border
-        border-white/40
-        shadow-xl
-        text-gray-600
-        hover:text-red-500
-        hover:bg-white
-        transition-all
-        duration-300
-        hover:scale-110
-        "
+                                            <button onClick={(e) => toggleWishlist(e, food.id)}
+                                                className={`
+                                                   absolute
+                                                   top-4
+                                                   right-4
+                                                   flex
+                                                   items-center
+                                                   justify-center
+                                                   w-12
+                                                   h-12
+                                                   rounded-full
+                                                   backdrop-blur-lg
+                                                   shadow-xl
+                                                   transition-all
+                                                   duration-300
+                                                   hover:scale-110
+                                                   ${wishlist.includes(Number(food.id))
+                                                        ? "bg-red-500 text-white"
+                                                        : "bg-white/70 text-gray-600 hover:text-red-500"
+                                                    }
+                                               `}
                                             >
-                                                <Heart size={22} />
+                                                <Heart
+                                                    size={22}
+                                                    fill={wishlist.includes(Number(food.id)) ? "currentColor" : "none"}
+                                                />
                                             </button>
 
                                         </div>

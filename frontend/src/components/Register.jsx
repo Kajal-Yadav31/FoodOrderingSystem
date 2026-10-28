@@ -4,9 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import foodImage from "../assets/login-user.jpg";
 import { toast } from 'react-toastify';
 import PublicLayout from './PublicLayout'
+import axiosInstance from '../utils/axiosInstance';
 
 const Register = () => {
     const [username, setUsername] = useState('')
+    const [firstname, setFirstname] = useState('')
+    const [lastname, setLastname] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [password2, setPassword2] = useState('')
@@ -18,14 +21,16 @@ const Register = () => {
 
 
         const userData = {
-            username, email, password, password2
-        }
+            username,
+            first_name: firstname,
+            last_name: lastname,
+            email,
+            password,
+            password2,
+        };
 
         try {
-            const response = await axios.post(
-                'http://127.0.0.1:8000/api/v1/register/',
-                userData
-            )
+            const response = await axiosInstance.post('register/', userData);
             setErrors({})
 
             toast.success("Account created successfully! 🎉")
@@ -34,7 +39,7 @@ const Register = () => {
                 navigate('/login')
             }, 1500)
         } catch (error) {
-            console.error('Registration error:', error);
+            console.error("Registration error:", error.response?.data);
 
             if (error.response) {
                 setErrors(error.response.data);
@@ -105,22 +110,53 @@ const Register = () => {
                             {/* FORM */}
                             <form onSubmit={handleRegistration} className="mt-8 space-y-5">
 
+                                <div>
+
+                                    <label className="block mb-2 text-sm font-semibold text-gray-700">
+                                        UserName
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        value={username} onChange={(e) => setUsername(e.target.value)}
+                                        placeholder="Enter Username"
+                                        required
+                                        className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
+                                    />
+                                    <small>{errors.username && <div className='text-red-500 font-semibold'>{errors.username}</div>}</small>
+                                </div>
+
                                 {/* FIRST + LAST NAME */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                                     <div>
 
                                         <label className="block mb-2 text-sm font-semibold text-gray-700">
-                                            Full Name
+                                            First Name
                                         </label>
 
                                         <input
                                             type="text"
-                                            placeholder='Enter Username' value={username} onChange={(e) => setUsername(e.target.value)}
+                                            placeholder='Enter First' value={firstname} onChange={(e) => setFirstname(e.target.value)}
                                             required
                                             className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                         />
-                                        <small>{errors.username && <div className='text-danger'>{errors.username}</div>}</small>
+                                        <small>{errors.firstname && <div className='text-red-500 font-semibold'>{errors.firstname}</div>}</small>
+                                    </div>
+
+                                    <div>
+
+                                        <label className="block mb-2 text-sm font-semibold text-gray-700">
+                                            Last Name
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            placeholder='Enter Lastname' value={lastname} onChange={(e) => setLastname(e.target.value)}
+                                            required
+                                            className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
+                                        />
+                                        <small>{errors.lastname && <div className='text-red-500 font-semibold'>{errors.lastname}</div>}</small>
                                     </div>
 
                                 </div>
@@ -157,7 +193,7 @@ const Register = () => {
                                         required
                                         className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                     />
-                                    <small>{errors.password && <div className='text-danger'>{errors.password}</div>}</small>
+                                    <small>{errors.password && <div className='text-red-500 font-semibold'>{errors.password}</div>}</small>
 
                                 </div>
 
@@ -176,7 +212,7 @@ const Register = () => {
                                         required
                                         className="w-full px-5 py-3 border border-red-200 rounded-xl outline-none focus:ring-2 focus:ring-red-400"
                                     />
-                                    <small>{errors.password2 && <div className='text-danger'>{errors.password2}</div>}</small>
+                                    <small>{errors.password2 && <div className='text-red-500 font-semibold'>{errors.password2}</div>}</small>
                                 </div>
 
                                 {/* BUTTON */}

@@ -76,8 +76,13 @@ FOOD_TOOLS = [
         "function": {
             "name": "cart",
             "description":(
-                "Read or modify the authenticated customer's cart. "
-                "Never provide a user_id; the server supplies it."
+                "Manage the authenticated customer's cart. "
+                "Use get to view cart items. "
+                "Use add with food_id and quantity to add food. "
+                "Use update with order_id and quantity to update a cart item. "
+                "Use remove with order_id to remove a cart item. "
+                "Never provide user or customer ID. "
+                "Do not call this tool for food searches."
             ),
             "parameters": {
                 "type": "object",
@@ -88,17 +93,17 @@ FOOD_TOOLS = [
                     },
                      "food_id": {
                         "type": "integer",
-                        "description": "Food database ID, required for add.",
+                        "description": "Database ID of a food item; required for add.",
                     },
                     "quantity": {
                         "type": "integer",
                         "minimum": 1,
-                        "description": "Positive quantity for add or update.",
+                        "description": "Required for add and update.",
                     },
                     "order_id": {
                         "type": "integer",
                         "description": (
-                            "Cart row ID, required for update or remove."
+                             "Database ID of the existing cart row required for update and remove."
                         ),
                     },
                 },
@@ -113,7 +118,7 @@ FOOD_TOOLS = [
             "name": "wishlist",
             "description": (
                 "Read or modify the authenticated customer's wishlist. "
-                "Never provide a user_id; the server supplies it."
+                "Never provide a user; the server supplies it."
             ),
             "parameters": {
                 "type": "object",

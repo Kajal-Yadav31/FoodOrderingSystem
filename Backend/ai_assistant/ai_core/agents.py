@@ -21,9 +21,9 @@ groq_model = settings.GROQ_MODEL
 MAX_TOOL_ROUNDS = 5
 
 
-def run_food_agent(user_message, conversation_id, user_id):
+def run_food_agent(user_message, conversation_id, user):
     try: 
-        conv = Conversation.objects.get(id=conversation_id, user_id=user_id)
+        conv = Conversation.objects.get(id=conversation_id, user=user)
     except Conversation.DoesNotExist:
         return {"reply": "I couldn't access this conversation. Please start a new one", "foods": []}
 
@@ -67,10 +67,19 @@ def run_food_agent(user_message, conversation_id, user_id):
                 "foods": [],
             }
         assistant_message = response.choices[0].message
+
+        logger.warning(
+                "GROQ RESPONSE: content=%r tool_calls=%r",
+                response.choices[0].message.content,
+                response.choices[0].message.tool_calls,
+            )
         if assistant_message.tool_calls:
             if tool_rounds >= MAX_TOOL_ROUNDS:
-                logger.warning("Food assistant exceeded its tool-round limit")
-                return { "reply": "I couldn't complete that request in one attempt. Please try a simpler food search", "foods": []}
+                 logger.warning(
+                    "MODEL TOOL: %s | RAW ARGUMENTS: %s",
+                    tool_call.function.name,
+                    tool_call.function.arguments,
+                )
             tool_rounds += 1
             conversation_messages.append({
                 "role": "assistant",
@@ -90,27 +99,102 @@ def run_food_agent(user_message, conversation_id, user_id):
 
             for tool_call in assistant_message.tool_calls:
                 tool_name = tool_call.function.name
+                
                 try:
                     tool_input = json.loads(tool_call.function.arguments)
-                    result = execute_tool(tool_name=tool_name, tool_input=tool_input, user_id=user_id)
-                except (json.JSONDecodeError, TypeError, ValueError):
-                    logger.warning("Invalid arguments for tool %s", tool_name)
+                    if not isinstance(tool_input, dict):
+                        raise ValueError(
+                            "Tool arguments must be a JSON object."
+                        )
+
+                except (json.JSONDecodeError, TypeError):
+                    logger.exception(
+                        "Failed to parse arguments for tool %s. Raw arguments: %r",
+                        tool_name,
+                        tool_call.function.arguments,
+                    )
+
                     result = {
-                        "status": "error", "message": "The tool arguments were invalid", "foods": []
+                        "status": "error",
+                        "message": "Invalid tool arguments.",
+                        "foods": [],
                     }
-                except Exception:
-                    logger.exception( "Food assistant tool execution failed: %s", tool_name, )
-                    result = {  "status": "error", "message": "The requested operation could not be completed.", "foods": [], }
-                if tool_name == "search_food" and isinstance(result, dict):
-                    if result.get("status") == "ok":
-                        food_results = result.get("foods", [])
-                    else:
-                        food_results = []
+
+                else:
+                    logger.warning(
+                        "TOOL CALL: name=%s arguments=%s",
+                        tool_name,
+                        tool_input,
+                    )
+                    logger.info("Executing tool: %s", tool_name)
+                    logger.info("Tool input: %r", tool_input)
+                    logger.info("Authenticated user: %s", getattr(user, "is_authenticated", False),)
+                    try:
+                        result = execute_tool(
+                            tool_name=tool_name,
+                            tool_input=tool_input,
+                            user=user,
+                        )
+
+                        logger.warning( "TOOL DEBUG | name=%s | user_id=%s | authenticated=%s | result=%r", tool_name, getattr(user, "pk", None), getattr(user, "is_authenticated", False), result, )
+
+                        logger.info("Tool result: %r", result)
+
+                        logger.warning(
+                            "ORDER RESULT: %r | order_function=%s | file=%s",
+                            result,
+                            order.__module__,
+                            order.__code__.co_filename,
+                        )
+
+                        if tool_name == "search_food":
+                            if isinstance(result, dict):
+                                returned_foods = result.get(
+                                    "foods",
+                                    [],
+                                )
+
+                                if isinstance(returned_foods, list):
+                                    food_results = returned_foods
+                                else:
+                                    food_results = []
+
+                    except Exception:
+                        logger.exception(
+                            "Tool execution crashed for tool %s with input %r",
+                            tool_name,
+                            tool_input,
+                        )
+
+                        result = {
+                            "status": "error",
+                            "message": "The requested operation could not be completed.",
+                            "foods": [],
+                        }
+
+                try:
+                    tool_result_json = json.dumps(
+                        result,
+                        default=str,
+                    )
+                except (TypeError, ValueError):
+                    logger.exception(
+                        "Could not serialize tool result: %s",
+                        tool_name,
+                    )
+
+                    tool_result_json = json.dumps({
+                        "status": "error",
+                        "message": "Could not process the tool result.",
+                        "foods": [],
+                    })
+
                 conversation_messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
-                    "content": json.dumps(result, default=str)
+                    "content": tool_result_json,
                 })
+
             continue
         
         reply = assistant_message.content

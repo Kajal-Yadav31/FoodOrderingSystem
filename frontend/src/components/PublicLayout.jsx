@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import foodOnline from "../assets/foodOnlineLogo.png";
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -21,52 +21,97 @@ import {
 } from "lucide-react";
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { AuthContext } from '../utils/AuthProvider';
+import axiosInstance from "../utils/axiosInstance";
+
 
 const PublicLayout = ({ children }) => {
-    const [isLoggedIn, setLoggedIn] = useState(false)
+    const { isLoggedIn, setIsLoggedIn } = useContext(AuthContext)
     const [userName, setuserName] = useState("");
     const [open, setOpen] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const { cartCount, setCartCount } = useCart()
     const { wishlistCount, setWishlistCount } = useWishlist()
 
+
     const navigate = useNavigate();
-    const userId = localStorage.getItem("userId");
-    const name = localStorage.getItem("userName")
 
-    const fetchCartCount = async () => {
-        if (userId) {
-            const res = await fetch(`http://127.0.0.1:8000/api/cart/${userId}`);
-            const data = await res.json();
-            setCartCount(data.length)
-        }
-    }
-
-    const fetchWishlistCount = async () => {
-        if (userId) {
-            const res = await fetch(`http://127.0.0.1:8000/api/wishlist/${userId}`);
-            const data = await res.json();
-            setWishlistCount(data.length)
-        }
-    }
 
     useEffect(() => {
-        if (userId) {
-            setLoggedIn(true);
-            setuserName(name);
-            fetchCartCount()
-            fetchWishlistCount()
-        }
-    }, [userId])
+        const loadCounts = async () => {
+            if (!isLoggedIn) {
+                setuserName("");
+                setCartCount(0);
+                setWishlistCount(0);
+                return;
+            }
+
+            const savedName = localStorage.getItem("userName");
+            const savedUserId = localStorage.getItem("userId");
+
+            setuserName(savedName || "User");
+
+            if (!savedUserId) {
+                setCartCount(0);
+                setWishlistCount(0);
+                return;
+            }
+
+            // Fetch cart count
+            try {
+                const cartResponse = await axiosInstance.get("cart/");
+                const cartData = cartResponse.data;
+
+                setCartCount(
+                    Array.isArray(cartData) ? cartData.length : 0
+                );
+            } catch (error) {
+                console.error(
+                    "Failed to fetch cart count:",
+                    error.response?.data || error.message
+                );
+            }
+
+            try {
+                const wishlistResponse = await axiosInstance.get("wishlist/");
+
+                const wishlistData = wishlistResponse.data;
+
+                setWishlistCount(
+                    Array.isArray(wishlistData) ? wishlistData.length : 0
+                );
+            } catch (error) {
+                console.error(
+                    "Failed to fetch wishlist count:",
+                    error.response?.data || error.message
+                );
+            }
+        };
+
+        loadCounts();
+    }, [
+        isLoggedIn,
+        setCartCount,
+        setWishlistCount
+    ]);
+
+
 
     const handleLogout = () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("conversation_id");
         localStorage.removeItem("userId");
         localStorage.removeItem("userName");
-        setLoggedIn(false);
-        setCartCount(0)
-        setWishlistCount(0)
-        navigate("/login")
-    }
+        localStorage.removeItem("adminUser");
+
+        setIsLoggedIn(false);
+        setCartCount(0);
+        setWishlistCount(0);
+
+        setDropdownOpen(false);
+        navigate("/login");
+    };
 
     return (
         <>

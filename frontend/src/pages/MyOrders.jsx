@@ -1,16 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import PublicLayout from '../components/PublicLayout'
 import { Link, useNavigate } from 'react-router-dom';
+import axiosInstance from '../utils/axiosInstance';
+import { AuthContext } from '../utils/AuthProvider';
 
 import {
     ShoppingBag,
     PackageCheck,
     Clock3,
-    Truck,
-    CircleCheckBig,
-    MapPin,
-    Phone,
-    CreditCard,
     CalendarDays,
     ChevronRight,
     UtensilsCrossed
@@ -18,25 +15,29 @@ import {
 
 
 const MyOrders = () => {
-    const userId = localStorage.getItem('userId');
+    const { isLoggedIn } = useContext(AuthContext);
     const [orders, setOrders] = useState([]);
     const navigate = useNavigate();
 
     useEffect(() => {
 
-        if (!userId) {
+        if (!isLoggedIn) {
             navigate('/login');
             return;
         }
 
-        fetch(`http://127.0.0.1:8000/api/orders/${userId}/`)
-            .then(res => res.json())
-            .then(data => {
-                setOrders(data);
-            })
-            .catch(error => console.log(error));
-
-    }, [userId, navigate]);
+        const fetchOrders = async () => {
+            try {
+                const response = await axiosInstance.get("/orders/");
+                const data = response.data;
+                setOrders(data)
+            } catch (error) {
+                console.error("Failed to fetch your Orders:", error);
+                toast.error(error.response?.data?.message || error.response?.data?.error || "Failed to load your Orders");
+            }
+        }
+        fetchOrders();
+    }, [isLoggedIn, navigate]);
 
     return (
         <PublicLayout>

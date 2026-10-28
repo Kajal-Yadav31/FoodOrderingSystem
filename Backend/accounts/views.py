@@ -23,12 +23,14 @@ class CurrentUserView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        user = request.user
+
         return Response({
-            'id': request.user.id,
-            'username': request.user.username,
-            'email': request.user.email,
-            'full_name': request.user.full_name,
-            'is_staff': request.user.is_staff,
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'full_name': f'{user.first_name or ""} {user.last_name or ""}'.strip(),
+            'is_staff': user.is_staff,
         })
     
 

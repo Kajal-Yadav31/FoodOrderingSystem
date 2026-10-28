@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import PublicLayout from '../components/PublicLayout'
 import { Link, useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
+import { useCart } from "../context/CartContext";
+import { AuthContext } from "../utils/AuthProvider";
+import axiosInstance from "../utils/axiosInstance";
+import FoodTypeBadge from "../components/FoodTypeBadge";
 
 import {
     Minus,
@@ -16,108 +19,73 @@ import { toast } from 'react-toastify';
 const Cart = () => {
 
     const [cartItems, setCartItems] = useState([]);
-    const userId = localStorage.getItem("userId");
+    const { isLoggedIn } = useContext(AuthContext);
     const { setCartCount } = useCart()
     const navigate = useNavigate();
 
-    useEffect(() => {
-
-        if (!userId) {
-            navigate('/login');
-            return;
-        }
-
-        fetch(`http://127.0.0.1:8000/api/cart/${userId}/`)
-            .then(res => res.json())
-            .then(data => {
-                setCartItems(data);
-            })
-            .catch(error => console.log(error));
-
-    }, [userId, navigate]);
-
-    // UPDATE QUANTITY
-    const updateQuantity = async (orderId, newQty) => {
-
-        if (newQty < 1) return;
-
+    const fetchCartItems = async () => {
         try {
-
-            const response = await fetch(
-                'http://127.0.0.1:8000/api/cart-update_quantity/',
-                {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        orderId: orderId,
-                        quantity: newQty
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (response.status === 200) {
-
-                const updatedItems = cartItems.map(item => item.id === orderId ? { ...item, quantity: newQty } : item);
-
-                setCartItems(updatedItems);
-            } else {
-
-                toast.error(result.message || 'Something went wrong');
-
-            }
-
+            const response = await axiosInstance.get("cart/");
+            setCartItems(response.data);
+            setCartCount(response.data.length);
         } catch (error) {
-
-            console.error(error);
-            toast.error("Error connecting to server");
-
+            console.error(
+                "Failed to fetch cart:",
+                error.response?.data || error
+            );
         }
     };
 
-    // REMOVE ITEM
-    const removeItem = async (id) => {
+    useEffect(() => {
+
+        if (!isLoggedIn) {
+            setCartItems([])
+            setCartCount(0)
+            navigate('/login');
+            return;
+        }
+        fetchCartItems()
+    }, [isLoggedIn, navigate, setCartCount]);
+
+
+    const updateQuantity = async (orderId, newQty) => {
+        if (newQty < 1) return;
 
         try {
+            await axiosInstance.put("cart-update_quantity/", { orderId: orderId, quantity: newQty, })
 
-            const response = await fetch(
-                `http://127.0.0.1:8000/api/cart-remove/${id}/`,
-                {
-                    method: 'DELETE',
-                }
-            );
-
-            const result = await response.json();
-
-            if (response.status === 200) {
-
-                const updatedItems = cartItems.filter(item => item.id !== id);
-
-                setCartItems(updatedItems);
-
-                setCartCount(updatedItems.length);
-
-            } else {
-
-                toast.error(result.message || "Something went wrong");
-
-            }
-
+            setCartItems((previousItems) =>
+                previousItems.map((item) =>
+                    item.id === orderId ? { ...item, quantity: newQty } : item
+                )
+            )
+            toast.success("Quantity updated successfully")
         } catch (error) {
-
             console.error(error);
-            toast.error("Error connecting to server");
+            toast.error(error.response?.data?.message || error.response?.data?.detail || "Failed to update quantity");
+        }
+    };
 
+
+    const removeItem = async (id) => {
+        try {
+            const response = await axiosInstance.delete(`cart-remove/${id}/`);
+            setCartItems((previousItems) => {
+                const updatedItems = previousItems.filter((item) => item.id != id)
+                setCartCount(updatedItems.length)
+                return updatedItems
+            })
+            toast.success(response.data.message || "Item removed from cart")
+        } catch (error) {
+            console.error(error);
+            toast.error(error.response?.data?.message || error.response?.data?.detail || "Failed to remove item");
         }
     };
 
     // TOTAL PRICE
     const totalPrice = cartItems.reduce(
         (total, item) =>
-            total + (parseFloat(item.food.item_price) * item.quantity),
+            total + (Number(item.food.item_price) * item.quantity),
         0
     );
 
@@ -191,8 +159,11 @@ const Cart = () => {
 
                                     <div
                                         key={item.id}
-                                        className="bg-white rounded-3xl shadow-md p-5 flex flex-col md:flex-row gap-6 items-center"
+                                        className="bg-white rounded-3xl shadow-md p-5 flex flex-col md:flex-row gap-6 items-center relative"
                                     >
+                                        <div className="absolute top-4 left-4 z-10">
+                                            <FoodTypeBadge foodType={item.food.food_type} />
+                                        </div>
 
                                         {/* IMAGE */}
                                         <img

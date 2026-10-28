@@ -1,12 +1,15 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import FoodTypeBadge from "../components/FoodTypeBadge";
+import {
+    CheckCircle,
+    Ban
+} from "lucide-react";
 
-const FoodCard = ({ food, onAddToCart, onWishlist }) => {
+const FoodCard = ({ food }) => {
     const navigate = useNavigate();
 
     const handleViewDetails = () => {
-        // Change this route only if your existing food-details
-        // page uses a different URL.
         navigate(`/food/${food.id}`);
     };
 
@@ -24,6 +27,10 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                 onClick={handleViewDetails}
                 className="relative h-36 overflow-hidden cursor-pointer bg-gray-100"
             >
+                <div className="absolute bottom-1 left-1 z-10">
+                    <FoodTypeBadge foodType={food.food_type} />
+                </div>
+
                 <img
                     src={imageUrl}
                     alt={food.item_name}
@@ -41,17 +48,6 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                     </span>
                 )}
 
-                {/* Wishlist */}
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onWishlist?.(food);
-                    }}
-                    className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-gray-600 hover:text-red-500 hover:bg-white transition shadow-sm"
-                    title="Add to wishlist"
-                >
-                    ♡
-                </button>
             </div>
 
             {/* CONTENT */}
@@ -100,7 +96,7 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                     </div>
 
                     {food.is_available ? (
-                        <span className="flex items-center gap-1.5 text-xs text-green-600">
+                        <span className="flex items-center gap-1.5 text-s text-green-600">
                             <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                             Available
                         </span>
@@ -114,15 +110,7 @@ const FoodCard = ({ food, onAddToCart, onWishlist }) => {
                 {/* ACTIONS */}
                 <div className="flex gap-2 mt-3">
 
-                    <button
-                        disabled={!food.is_available}
-                        onClick={() => onAddToCart?.(food)}
-                        className="flex-1 bg-red-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-red-600 active:scale-[0.98] transition disabled:bg-gray-300 disabled:cursor-not-allowed"
-                    >
-                        {food.is_available
-                            ? "Add to Cart"
-                            : "Unavailable"}
-                    </button>
+
 
                     <button
                         onClick={handleViewDetails}

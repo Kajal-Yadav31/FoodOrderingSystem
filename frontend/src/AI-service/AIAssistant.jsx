@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext, useCallback } from "react";
 import PublicLayout from "../components/PublicLayout";
 import { toast } from "react-toastify";
 import FoodCard from "./FoodCart";
+import axiosInstance from "../utils/axiosInstance";
+import { AuthContext } from '../utils/AuthProvider';
 
 const AIAssistant = () => {
 
@@ -9,10 +11,12 @@ const AIAssistant = () => {
     const [messages, setMessages] = useState([]);
     const [isTyping, setIsTyping] = useState(false);
     const [conversationId, setConversationId] = useState(null);
+    const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
+    const { isLoggedIn } = useContext(AuthContext);
     const messagesEndRef = useRef(null);
-
-    const userId = localStorage.getItem("userId");
+    const inputRef = useRef(null);
+    const isSendingRef = useRef(false);
 
     const suggestedPrompts = [
         {
@@ -24,10 +28,6 @@ const AIAssistant = () => {
             text: "Show me pizzas under ₹500"
         },
         {
-            icon: "🥘",
-            text: "Show me Punjabi dishes"
-        },
-        {
             icon: "🍝",
             text: "Show me Italian food"
         },
@@ -37,182 +37,217 @@ const AIAssistant = () => {
         }
     ];
 
-    const scrollToBottom = () => {
+    const scrollToBottom = useCallback(() => {
         messagesEndRef.current?.scrollIntoView({
-            behavior: "smooth"
+            behavior: "smooth", block: "end"
         });
-    };
+    }, [])
 
     useEffect(() => {
-        const storedConversationId =
-            localStorage.getItem("conversation_id");
+        scrollToBottom();
+    }, [messages, isTyping, scrollToBottom]);
 
-        if (!storedConversationId || !userId) {
-            return;
-        }
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, isTyping, scrollToBottom]);
 
-        fetch(
-            `http://127.0.0.1:8000/ai-assistant/chat/?conversation_id=${storedConversationId}&user_id=${userId}`
-        )
-            .then(response => response.json())
-            .then(data => {
 
-                const formattedMessages = data.messages.map(msg => ({
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadConversation = async () => {
+            if (!isLoggedIn) {
+                setMessages([]);
+                setConversationId(null);
+                setMessage("");
+                setIsTyping(false);
+                setIsLoadingHistory(false);
+
+                isSendingRef.current = false;
+
+                localStorage.removeItem("conversation_id");
+                return;
+            }
+
+            setIsLoadingHistory(true);
+
+            try {
+                const response = await axiosInstance.get("/ai-assistant/chat/");
+
+                if (cancelled) return;
+
+                const data = response.data;
+
+                if (!Array.isArray(data.messages)) {
+                    throw new Error(
+                        "Invalid conversation history returned by the server."
+                    );
+                }
+
+                const formattedMessages = data.messages.map((msg) => ({
                     id: msg.id,
                     role: msg.role,
                     text: msg.content,
                     type:
-                        msg.food_data && msg.food_data.length > 0
+                        Array.isArray(msg.food_data) &&
+                            msg.food_data.length > 0
                             ? "food_results"
                             : "text",
-                    foods: msg.food_data || []
+                    foods: Array.isArray(msg.food_data)
+                        ? msg.food_data
+                        : [],
                 }));
 
+                setConversationId(data.conversation_id);
                 setMessages(formattedMessages);
 
-                setConversationId(Number(storedConversationId));
-            })
-            .catch(error => {
-                console.error("Error loading conversation:", error);
-            });
+                if (data.conversation_id != null) {
+                    localStorage.setItem(
+                        "conversation_id",
+                        String(data.conversation_id)
+                    );
+                }
+            } catch (error) {
+                if (cancelled) return;
+                console.error("Error loading conversation:", error.response?.data || error.message);
+                toast.error("Unable to load your chat history. Please refresh and try again.");
+            } finally {
+                if (!cancelled) {
+                    setIsLoadingHistory(false);
+                }
+            }
+        };
 
-    }, []);
+        loadConversation();
 
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages, isTyping]);
+        return () => {
+            cancelled = true;
+        };
+    }, [isLoggedIn]);
 
     const handlePromptClick = (prompt) => {
         setMessage(prompt);
+        inputRef.current?.focus();
     };
 
     const handleSendMessage = async () => {
-
         const userMessage = message.trim();
 
         if (!userMessage) {
-            toast.error("Please enter a message");
+            toast.error("Please enter a message.");
             return;
         }
-
-        // Add user message
-        setMessages((prev) => [
-            ...prev,
-            {
-                id: Date.now(),
-                role: "user",
-                type: "text",
-                text: userMessage
-            }
+        if (!isLoggedIn) {
+            toast.info("Please log in to use the AI assistant.");
+            return;
+        }
+        if (isSendingRef.current) {
+            return;
+        }
+        if (userMessage.length > 1000) {
+            toast.error("Please keep your message under 1000 characters.");
+            return;
+        }
+        isSendingRef.current = true;
+        const temporaryUserMessage = {
+            id: `user-${Date.now()}`,
+            role: "user",
+            type: "text",
+            text: userMessage,
+        };
+        setMessages((previousMessages) => [
+            ...previousMessages,
+            temporaryUserMessage,
         ]);
-
         setMessage("");
         setIsTyping(true);
-
         try {
-
-            const response = await fetch(
-                "http://127.0.0.1:8000/ai-assistant/chat/",
+            const response = await axiosInstance.post("/ai-assistant/chat/",
                 {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        message: userMessage,
-                        user_id: userId,
-                        conversation_id: conversationId
-                    })
+                    message: userMessage,
+                    conversation_id: conversationId,
                 }
             );
-
-            if (!response.ok) {
-                throw new Error("Failed to get AI response");
-            }
-
-            const data = await response.json();
-
-            console.log("AI response:", data);
-
-            if (data.conversation_id) {
+            const data = response.data;
+            console.log("AI reply:", data.reply);
+            console.log("Structured food items:", data.foods);
+            if (data.conversation_id != null) {
                 setConversationId(data.conversation_id);
-                localStorage.setItem(
-                    "conversation_id",
-                    data.conversation_id
-                );
+                localStorage.setItem("conversation_id", String(data.conversation_id));
             }
-
-            setMessages((prev) => [
-                ...prev,
+            setMessages((previousMessages) => [
+                ...previousMessages,
                 {
-                    id: Date.now() + 1,
+                    id: `assistant-${Date.now()}`,
                     role: "assistant",
                     type:
-                        data.foods && data.foods.length > 0
+                        Array.isArray(data.foods) &&
+                            data.foods.length > 0
                             ? "food_results"
                             : "text",
-                    text: data.reply,
-                    foods: data.foods || []
-                }
+                    text:
+                        data.reply ||
+                        "I couldn't process your request. Please try again.",
+                    foods: Array.isArray(data.foods)
+                        ? data.foods
+                        : [],
+                },
             ]);
-
         } catch (error) {
+            console.error(
+                "Error sending message:",
+                error.response?.data || error.message
+            );
+            setMessages((previousMessages) =>
+                previousMessages.filter(
+                    (msg) => msg.id !== temporaryUserMessage.id
+                )
+            );
+            setMessage(userMessage);
 
-            console.error(error);
+            const statusCode = error.response?.status;
 
-            setMessages((prev) => [
-                ...prev,
-                {
-                    id: Date.now() + 1,
-                    role: "assistant",
-                    type: "text",
-                    text: "Sorry, something went wrong. Please try again."
-                }
-            ]);
+            if (statusCode === 401) {
+                toast.error("Your session has expired. Please log in again.");
+            } else if (statusCode === 400) {
+                const errorData = error.response?.data;
+                const errorMessage =
+                    errorData?.error ||
+                    errorData?.detail ||
+                    "Please check your message and try again.";
 
-            toast.error("Unable to connect to AI assistant");
-
+                toast.error(errorMessage);
+            } else {
+                toast.error(
+                    "Unable to connect to the AI assistant. Please try again."
+                );
+            }
         } finally {
+            isSendingRef.current = false;
             setIsTyping(false);
         }
     };
 
-    const handleKeyDown = (e) => {
-
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
+    const handleKeyDown = (event) => {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent?.isComposing
+        ) {
+            event.preventDefault();
             handleSendMessage();
         }
     };
 
-    const handleAddToCart = (food) => {
-        console.log("Add to cart:", food);
-        toast.success(`${food.item_name} selected`);
-    };
-    const handleWishlist = (food) => {
-        console.log("Add to wishlist:", food);
-        toast.success(`${food.item_name} added to wishlist`);
-    };
-
-    const handleNewConversation = () => {
-        setMessages([]);
-        setMessage("");
-        setConversationId(null);
-
-        localStorage.removeItem("conversation_id");
-    };
-
     return (
         <PublicLayout>
-
             <div className="h-[calc(100vh-64px)] bg-gray-50 px-4 md:px-6 py-4 md:py-6">
-
                 <div className="max-w-7xl mx-auto h-full flex gap-6">
+
+                    {/* Left sidebar */}
                     <aside className="hidden lg:flex w-64 bg-white rounded-2xl shadow-sm border border-gray-100 flex-col h-full">
                         <div className="p-6 border-b border-gray-100">
-
                             <div className="flex items-center gap-3">
-
                                 <div className="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center text-xl">
                                     ✨
                                 </div>
@@ -226,42 +261,30 @@ const AIAssistant = () => {
                                         Food companion
                                     </p>
                                 </div>
-
                             </div>
 
                             <p className="text-sm text-gray-500 mt-4 leading-6">
                                 Your smart food companion. Ask me about
                                 dishes, prices, categories and more.
                             </p>
-
-                            <button
-                                onClick={handleNewConversation}
-                                className="w-full mt-5 py-2.5 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition"
-                            >
-                                <span className="mr-2 text-lg">+</span>
-                                New Conversation
-                            </button>
-
                         </div>
 
                         <div className="p-5">
-
                             <h3 className="text-sm font-semibold text-gray-800 mb-4">
                                 Try asking
                             </h3>
 
                             <div className="space-y-3">
-
-                                {suggestedPrompts.map((prompt, index) => (
-
+                                {suggestedPrompts.map((prompt) => (
                                     <button
-                                        key={index}
+                                        key={prompt.text}
+                                        type="button"
                                         onClick={() =>
                                             handlePromptClick(prompt.text)
                                         }
-                                        className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-red-200 hover:bg-red-50 transition group"
+                                        disabled={isTyping || isLoadingHistory}
+                                        className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-red-200 hover:bg-red-50 transition group disabled:opacity-50"
                                     >
-
                                         <span className="text-lg">
                                             {prompt.icon}
                                         </span>
@@ -269,35 +292,24 @@ const AIAssistant = () => {
                                         <span className="text-xs text-gray-600 group-hover:text-gray-800 leading-5">
                                             {prompt.text}
                                         </span>
-
                                     </button>
-
                                 ))}
-
                             </div>
-
                         </div>
-
                     </aside>
 
-
-                    {/* =================================================
-                        MAIN CHAT
-                    ================================================= */}
-
+                    {/* Main chat */}
                     <main className="flex-1 h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
-                        <div className="relative bg-gradient-to-r from-red-50 via-white to-white px-5 md:px-8 py-5 border-b border-gray-100">
 
+                        {/* Header */}
+                        <div className="bg-gradient-to-r from-red-50 via-white to-white px-5 md:px-8 py-5 border-b border-gray-100">
                             {messages.length === 0 ? (
-
                                 <div className="flex items-center gap-4">
-
                                     <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-red-100 flex items-center justify-center text-3xl md:text-4xl shadow-sm">
                                         🤖
                                     </div>
 
                                     <div>
-
                                         <h1 className="text-xl md:text-2xl font-bold text-gray-800">
                                             Hi! 👋
                                         </h1>
@@ -306,109 +318,77 @@ const AIAssistant = () => {
                                             I'm your AI food assistant.
                                             Tell me what you're craving.
                                         </p>
-
                                     </div>
-
                                 </div>
-
                             ) : (
-
-                                <div className="flex items-center justify-between">
-
-                                    <div className="flex items-center gap-3">
-
-                                        <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                                            🤖
-                                        </div>
-
-                                        <div>
-
-                                            <h2 className="font-semibold text-gray-800">
-                                                AI Food Assistant
-                                            </h2>
-
-                                            <p className="text-xs text-green-500">
-                                                ● Online
-                                            </p>
-
-                                        </div>
-
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
+                                        🤖
                                     </div>
 
+                                    <div>
+                                        <h2 className="font-semibold text-gray-800">
+                                            AI Food Assistant
+                                        </h2>
+
+                                        <p className="text-xs text-green-500">
+                                            ● Online
+                                        </p>
+                                    </div>
                                 </div>
-
                             )}
-
                         </div>
 
+                        {/* Messages */}
                         <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
 
+                            {isLoadingHistory && messages.length === 0 && (
+                                <div className="text-center text-sm text-gray-400 py-6">
+                                    Loading your conversation...
+                                </div>
+                            )}
+
+                            {!isLoadingHistory &&
+                                messages.length === 0 && (
+                                    <div className="text-center text-sm text-gray-400 py-6">
+                                        Ask me to find food, compare prices,
+                                        or suggest dishes.
+                                    </div>
+                                )}
+
                             {messages.map((msg) => (
-
                                 <div key={msg.id}>
+                                    {/* User message */}
                                     {msg.role === "user" && (
-
                                         <div className="flex justify-end">
-
                                             <div className="max-w-[80%] md:max-w-md">
-
                                                 <div className="bg-red-500 text-white px-5 py-3 rounded-2xl rounded-br-md shadow-sm">
-
-                                                    <p className="text-sm leading-6">
+                                                    <p className="text-sm leading-6 whitespace-pre-wrap break-words">
                                                         {msg.text}
                                                     </p>
-
                                                 </div>
-
-                                                <div className="flex justify-end items-center gap-2 mt-2">
-
-                                                    <span className="text-xs text-gray-400">
-                                                        {new Date().toLocaleTimeString(
-                                                            [],
-                                                            {
-                                                                hour: "2-digit",
-                                                                minute: "2-digit"
-                                                            }
-                                                        )}
-                                                    </span>
-
-                                                    <span className="text-red-400 text-xs">
-                                                        ✓✓
-                                                    </span>
-
-                                                </div>
-
                                             </div>
-
                                         </div>
-
                                     )}
 
+                                    {/* Assistant message */}
                                     {msg.role === "assistant" && (
-
                                         <div className="flex items-start gap-3">
-
                                             <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
                                                 🤖
                                             </div>
 
-
                                             <div className="flex-1 min-w-0 max-w-5xl">
                                                 <div className="bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-md px-5 py-4 shadow-sm">
-
-                                                    <p className="text-sm text-gray-700 leading-6">
+                                                    <p className="text-sm text-gray-700 leading-6 whitespace-pre-wrap break-words">
                                                         {msg.text}
                                                     </p>
-
                                                 </div>
 
                                                 {msg.type === "food_results" &&
-                                                    msg.foods?.length > 0 && (
-
+                                                    msg.foods.length > 0 && (
                                                         <div className="mt-4">
-
                                                             <div className="flex items-center justify-between mb-3">
-
                                                                 <h3 className="text-sm font-semibold text-gray-800">
                                                                     Food suggestions
                                                                 </h3>
@@ -419,131 +399,104 @@ const AIAssistant = () => {
                                                                         ? "item"
                                                                         : "items"}
                                                                 </span>
-
                                                             </div>
-
 
                                                             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-
-                                                                {msg.foods.map((food) => (
-
-                                                                    <FoodCard
-                                                                        key={food.id}
-                                                                        food={food}
-                                                                        onAddToCart={handleAddToCart}
-                                                                        onWishlist={handleWishlist}
-                                                                    />
-
-                                                                ))}
-
+                                                                {msg.foods.map(
+                                                                    (food, index) => (
+                                                                        <FoodCard
+                                                                            key={
+                                                                                food.id ??
+                                                                                `${msg.id}-food-${index}`
+                                                                            }
+                                                                            food={food}
+                                                                        />
+                                                                    )
+                                                                )}
                                                             </div>
-
                                                         </div>
-
                                                     )}
-
-                                                <p className="text-xs text-gray-400 mt-2 ml-1">
-
-                                                    {new Date().toLocaleTimeString(
-                                                        [],
-                                                        {
-                                                            hour: "2-digit",
-                                                            minute: "2-digit"
-                                                        }
-                                                    )}
-
-                                                </p>
-
                                             </div>
-
                                         </div>
-
                                     )}
-
                                 </div>
-
                             ))}
 
+                            {/* Assistant typing indicator */}
                             {isTyping && (
-
                                 <div className="flex items-start gap-3">
-
                                     <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-xl flex-shrink-0">
                                         🤖
                                     </div>
 
                                     <div className="bg-gray-50 border border-gray-100 shadow-sm rounded-2xl rounded-tl-md px-5 py-4">
-
                                         <div className="flex items-center gap-3">
-
                                             <span className="text-sm text-gray-500">
                                                 Finding something delicious
                                             </span>
 
                                             <div className="flex gap-1">
-
-                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span>
-
-                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]"></span>
-
-                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]"></span>
-
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" />
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                                                <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
                                             </div>
-
                                         </div>
-
                                     </div>
-
                                 </div>
-
                             )}
 
-
                             <div ref={messagesEndRef} />
-
                         </div>
 
+                        {/* Message input */}
                         <div className="px-4 md:px-6 pb-4 pt-2 bg-white border-t border-gray-50">
-
                             <div className="flex items-center gap-3 border border-gray-200 rounded-2xl px-4 py-2 shadow-sm focus-within:border-red-300 focus-within:ring-2 focus-within:ring-red-50 transition">
-
                                 <input
+                                    ref={inputRef}
                                     type="text"
                                     value={message}
-                                    onChange={(e) =>
-                                        setMessage(e.target.value)
+                                    onChange={(event) =>
+                                        setMessage(event.target.value)
                                     }
                                     onKeyDown={handleKeyDown}
-                                    disabled={isTyping}
-                                    placeholder="Ask me about food, dishes, prices..."
-                                    className="flex-1 outline-none text-sm text-gray-700 bg-transparent py-2.5"
+                                    disabled={
+                                        isTyping ||
+                                        isLoadingHistory ||
+                                        !isLoggedIn
+                                    }
+                                    maxLength={1000}
+                                    placeholder={
+                                        isLoggedIn
+                                            ? "Ask me about food, dishes, prices..."
+                                            : "Please log in to chat..."
+                                    }
+                                    className="flex-1 outline-none text-sm text-gray-700 bg-transparent py-2.5 disabled:cursor-not-allowed"
                                 />
 
                                 <button
+                                    type="button"
                                     onClick={handleSendMessage}
                                     disabled={
-                                        isTyping || !message.trim()
+                                        isTyping ||
+                                        isLoadingHistory ||
+                                        !message.trim() ||
+                                        !isLoggedIn
                                     }
+                                    aria-label="Send message"
                                     className="w-11 h-11 rounded-xl bg-red-500 text-white flex items-center justify-center hover:bg-red-600 active:scale-95 transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                     ➤
                                 </button>
-
                             </div>
 
                             <p className="text-center text-xs text-gray-400 mt-2">
                                 AI can make mistakes. Please verify important
                                 information.
                             </p>
-
                         </div>
-
                     </main>
-
                 </div>
-
             </div>
-
         </PublicLayout>
     );
 };

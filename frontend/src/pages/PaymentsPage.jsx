@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import PublicLayout from '../components/PublicLayout';
 import { useNavigate } from 'react-router-dom';
+import { AuthContext } from "../utils/AuthProvider";
+import axiosInstance from "../utils/axiosInstance";
+import { useCart } from "../context/CartContext";
 
 import {
     CreditCard,
@@ -10,7 +13,7 @@ import {
     ShieldCheck,
     ArrowLeft,
     CheckCircle2,
-    Truck,  
+    Truck,
     MapPin,
     User,
     Phone,
@@ -21,7 +24,9 @@ import { toast } from 'react-toastify';
 const PaymentsPage = () => {
 
     const navigate = useNavigate();
-    const userId = localStorage.getItem('userId');
+    const [cartItems, setCartItems] = useState([]);
+    const { isLoggedIn } = useContext(AuthContext);
+    const { setCartCount } = useCart();
     const [paymentMode, setPaymentMode] = useState('');
     const [address, setAddress] = useState({
         fullName: '',
@@ -37,23 +42,23 @@ const PaymentsPage = () => {
     });
 
     const handlePlaceOrder = async () => {
-
+        if (!isLoggedIn) {
+            setCartItems([]);
+            return;
+        }
         if (
-            !address.fullName ||
-            !address.phone ||
-            !address.address
+            !address.fullName.trim() ||
+            !address.phone.trim() ||
+            !address.address.trim()
         ) {
             toast.error("Please fill delivery details");
             return;
         }
-
         if (!paymentMode) {
             toast.error("Please select payment method");
             return;
         }
-
         if (paymentMode === 'online') {
-
             if (
                 !cardDetails.cardNumber ||
                 !cardDetails.cardHolder ||
@@ -63,57 +68,71 @@ const PaymentsPage = () => {
                 toast.error("Please fill all card details");
                 return;
             }
-
             toast.success("Online Payment Successful");
-
         } else {
-
             toast.success("Order Placed With Cash On Delivery");
-
         }
         try {
-
-            const response = await fetch(
-                'http://127.0.0.1:8000/api/place_order/',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        userId: userId,
-                        fullName: address.fullName,
-                        phone: address.phone,
-                        address: address.address,
-                        paymentMode: paymentMode,
-                        cardNumber: paymentMode === 'online' ? cardDetails.cardNumber : '',
-                        cardHolder: paymentMode === 'online' ? cardDetails.cardHolder : '',
-                        expiry: paymentMode === 'online' ? cardDetails.expiry : '',
-                        cvv: paymentMode === 'online' ? cardDetails.cvv : '',
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (response.status === 201) {
-                toast.success(result.message);
-                setTimeout(() => {
-                    navigate('/my-orders');
-                }, 2000);
-
-            } else {
-
-                toast.error(result.message || 'Something went wrong');
-
-            }
+            const response = await axiosInstance.post("place_order/", {
+                fullName: address.fullName.trim(),
+                phone: address.phone.trim(),
+                address: address.address.trim(),
+                paymentMode: "cod",
+            });
+            setCartItems([])
+            setCartCount(0)
+            toast.success(response.data.message || "Your order has been placed successfully!")
+            navigate("/my-orders", { replace: true })
 
         } catch (error) {
-            console.error(error);
-            toast.error("Error connecting to server");
+            console.error("Place order failed:", error.response?.status, error.response?.data || error.message);
 
+            toast.error("Error connecting to server");
         }
     };
+
+    useEffect(() => {
+        if (!isLoggedIn) {
+            setCartItems([]);
+            return;
+        }
+        const fetchCartItems = async () => {
+            try {
+                const response = await axiosInstance.get("cart/");
+                console.log("Cart API response:", response.data);
+
+                const items = Array.isArray(response.data)
+                    ? response.data
+                    : response.data?.cart_items ??
+                    response.data?.cart ??
+                    response.data?.results ??
+                    [];
+
+                console.log("Cart items:", items);
+
+                setCartItems(items);
+            } catch (error) {
+                console.error("Error fetching cart items:", error);
+                toast.error("Failed to load cart items.");
+            }
+        };
+
+        fetchCartItems();
+    }, [isLoggedIn, navigate]);
+
+    const totalPrice = cartItems.reduce((total, item) => {
+        const price = Number(
+            item.food?.item_price ?? item.item_price ?? 0
+        );
+
+        const quantity = Number(item.quantity ?? 0);
+
+        return total + price * quantity;
+    }, 0);
+
+    const deliveryFee = totalPrice > 0 ? 40 : 0;
+    const taxes = totalPrice > 0 ? 20 : 0;
+    const grandTotal = totalPrice + deliveryFee + taxes;
 
     return (
 
@@ -600,7 +619,7 @@ const PaymentsPage = () => {
 
                                         <span>Subtotal</span>
 
-                                        <span>₹999</span>
+                                        <span>₹{totalPrice.toFixed(2)}</span>
 
                                     </div>
 
@@ -616,7 +635,7 @@ const PaymentsPage = () => {
 
                                         <span>Taxes</span>
 
-                                        <span>₹20</span>
+                                        <span>₹{taxes}</span>
 
                                     </div>
 
@@ -624,10 +643,7 @@ const PaymentsPage = () => {
 
                                         <span>Total</span>
 
-                                        <span className="text-red-500">
-                                            ₹1059
-                                        </span>
-
+                                        <span className="text-red-500"> ₹{grandTotal.toFixed(2)}</span>
                                     </div>
 
                                 </div>
@@ -661,7 +677,7 @@ const PaymentsPage = () => {
                                 {/* BUTTON */}
                                 <button
                                     onClick={handlePlaceOrder}
-                                    className="w-full mt-10 bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition duration-300 shadow-lg"
+                                    className="w-full mt-10 bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition duration-300 shadow-lg" disabled={cartItems.length === 0}
                                 >
 
                                     {paymentMode === 'cod'

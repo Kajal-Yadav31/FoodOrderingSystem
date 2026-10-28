@@ -1,5 +1,4 @@
 from django.urls import path
-from .views import *
 from accounts import views as UserViews
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,

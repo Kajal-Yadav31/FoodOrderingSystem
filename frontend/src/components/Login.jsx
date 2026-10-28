@@ -2,46 +2,68 @@ import React, { useState, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import foodImage from "../assets/register-user.jpg";
-import axios from 'axios'
 import { AuthContext } from '../utils/AuthProvider'
 import axiosInstance from '../utils/axiosInstance';
 import { toast } from 'react-toastify';
 
 const Login = () => {
 
+
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const navigate = useNavigate()
     const [error, setError] = useState('')
-    const { isLoggedIn, setIsLoggedIn, isAdmin, setIsAdmin } = useContext(AuthContext)
+    const { setIsLoggedIn, setIsAdmin } = useContext(AuthContext)
+
 
 
     const handleLogin = async (e) => {
         e.preventDefault();
-
-
-        const userData = { email, password }
-        console.log('userData==>', userData);
+        setError("");
 
         try {
-            const response = await axios.post('http://127.0.0.1:8000/api/v1/token/', userData)
-            localStorage.setItem('accessToken', response.data.access)
-            localStorage.setItem('refreshToken', response.data.refresh)
+            const response = await axiosInstance.post("/token/", {
+                email,
+                password,
+            });
 
-            const userResponse = await axiosInstance.get('/me/');
-            console.log('Current user:', userResponse.data);
+            localStorage.removeItem("conversation_id");
 
-            setIsLoggedIn(true)
 
-            setIsAdmin(userResponse.data.is_staff);
+            localStorage.setItem("accessToken", response.data.access);
+            localStorage.setItem("refreshToken", response.data.refresh);
 
-            toast.success("Login successfully! 🎉")
-            navigate('/')
+            const userResponse = await axiosInstance.get("/me/");
+            const user = userResponse.data;
+
+            console.log("USER FROM API:", user);
+            console.log("USER ID FROM API:", user.id);
+
+
+            localStorage.setItem("userId", String(user.id));
+            localStorage.setItem(
+                "userName",
+                user.full_name || user.username || user.email || "User"
+            );
+
+            console.log("SAVED USER ID:", localStorage.getItem("userId"));
+            console.log("SAVED USER NAME:", localStorage.getItem("userName"));
+
+            setIsLoggedIn(true);
+            setIsAdmin(user.is_staff);
+
+            toast.success("Login successfully! 🎉");
+            navigate("/");
         } catch (error) {
-            console.error('Invalid credentials')
-            setError('Invalid credentials')
+            console.error(
+                "Login error:",
+                error.response?.data || error.message
+            );
+
+            setError("Invalid email or password.");
         }
-    }
+    };
+
 
     return (
         <PublicLayout>

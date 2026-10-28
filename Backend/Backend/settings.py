@@ -19,12 +19,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
     'foodordering',
     'corsheaders',
     'rest_framework',
     'ai_assistant',
-    'accounts',
     'rest_framework_simplejwt',
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True
@@ -41,6 +42,8 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'Backend.urls'
+
+AUTH_USER_MODEL = 'accounts.User'
 
 TEMPLATES = [
     {
@@ -96,11 +99,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-AUTH_USER_MODEL = 'accounts.User'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
 
 
 REST_FRAMEWORK = {

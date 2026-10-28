@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import PublicLayout from '../components/PublicLayout'
 import heroBg from "../assets/bg-image1.jpg";
 import { Link, useNavigate } from 'react-router-dom';
 import {
-    ShoppingCart, CircleOff, Ban, Heart, Star, Clock3
+    ShoppingCart, Ban, Heart, Star
 } from "lucide-react";
 import { toast } from 'react-toastify';
+import axiosInstance from '../utils/axiosInstance';
+import { AuthContext } from '../utils/AuthProvider';
 import { useWishlist } from "../context/WishlistContext";
+import FoodTypeBadge from "../components/FoodTypeBadge";
 
 
 const Home = () => {
@@ -14,112 +17,107 @@ const Home = () => {
     const [search, setSearch] = useState('');
     const [foods, setFoods] = useState([])
     const [wishlist, setWishlist] = useState([])
-    const { wishlistCount, setWishlistCount } = useWishlist();
+
+    const { setWishlistCount } = useWishlist();
+    const { isLoggedIn } = useContext(AuthContext);
 
     const [ratings, setRatings] = useState({});
     const [hovered, setHovered] = useState(null)
-
-    const userId = localStorage.getItem('userId');
 
     const handleSearch = (e) => {
         e.preventDefault();
 
         if (search.trim()) {
-            navigate(`/search?q=${search}`);
+            navigate(`/search?q=${encodeURIComponent(search.trim())}`);
         }
     };
 
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/random_foods`)
-            .then(res => res.json())
-            .then(data => {
-                setFoods(data)
-            })
-    }, [])
+        const fetchRandomFoods = async () => {
+            try {
+                const response = await axiosInstance.get("random_foods");
+                setFoods(response.data)
+            } catch (error) {
+                console.error("Failed to fetch random foods:", error)
+                setFoods([])
+                toast.error("Failed to load food items")
+            }
+        }
+        fetchRandomFoods();
+    }, [setFoods])
+
 
     useEffect(() => {
         const fetchAllRatings = async () => {
-            const allRatings = {};
-            for (let food of foods) {
-                const res = await fetch(`http://127.0.0.1:8000/api/food_rating_summary/${food.id}/`)
-
-                const data = await res.json()
-                allRatings[food.id] = data;
-
+            try {
+                const allRatings = {};
+                for (const food of foods) {
+                    const response = await axiosInstance.get(`food_rating_summary/${food.id}/`)
+                    allRatings[food.id] = response.data;
+                }
+                setRatings(allRatings);
+            } catch (error) {
+                console.error("Failed to fetch food ratings:", error)
             }
-            setRatings(allRatings);
         }
         if (foods.length > 0) {
             fetchAllRatings()
         }
     }, [foods])
 
+
     useEffect(() => {
-        if (!userId) return;
+        const fetchWishlist = async () => {
+            if (!isLoggedIn) {
+                setWishlist([])
+                setWishlistCount(0)
+                return;
+            }
+            try {
+                const response = await axiosInstance.get("/wishlist/")
+                const wishlistIds = response.data.map((food) => Number(food.id))
+                setWishlist(wishlistIds)
+                setWishlistCount(wishlistIds.length)
+            } catch (error) {
+                console.error("Failed to fetch wishlist:", error)
+            }
+        }
+        fetchWishlist();
+    }, [isLoggedIn, setWishlistCount]);
 
-        fetch(`http://127.0.0.1:8000/api/wishlist/${userId}`)
-            .then((res) => res.json())
-            .then((data) => {
-                const wishlistIds = data.map((item) => item.food_id);
-
-                setWishlist(wishlistIds);
-                setWishlistCount(wishlistIds.length);
-            });
-    }, [userId, setWishlistCount]);
 
     const toggleWishlist = async (e, foodId) => {
         e.preventDefault();
         e.stopPropagation();
 
-        if (!userId) {
+        if (!isLoggedIn) {
             toast.info("Please log in to use wishlist");
             return;
         }
 
+        foodId = Number(foodId);
+
         const isWishlisted = wishlist.includes(foodId);
-        const endpoint = isWishlisted ? "remove" : "add";
-
+        const endpoint = isWishlisted ? "wishlist/remove/" : "wishlist/add/";
         try {
-            const response = await fetch(
-                `http://127.0.0.1:8000/api/wishlist/${endpoint}/`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        user_id: userId,
-                        food_id: foodId,
-                    }),
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                toast.error(data.message || "Failed to update wishlist");
-                return;
-            }
+            const response = await axiosInstance.post(endpoint, { food_id: foodId, })
 
             setWishlist((prev) => {
                 let updated;
 
                 if (isWishlisted) {
                     updated = prev.filter((id) => id !== foodId);
-                    toast.success("Removed from wishlist");
                 } else {
-                    updated = [...prev, foodId];
-                    toast.success("Added to wishlist");
+                    updated = prev.includes(foodId) ? prev : [...prev, foodId]
                 }
-
                 setWishlistCount(updated.length);
-
                 return updated;
             });
+            toast.success(isWishlisted ? "Removed from wishlist" : response.data.message || "Added to wishlist");
         } catch (error) {
-            console.error(error);
-            toast.error("Something went wrong");
+            console.error("Wishlist update failed:", error);
+            toast.error(error.response?.data?.message || error.response?.data?.error || "Failed to update wishlist");
         }
     };
 
@@ -300,13 +298,17 @@ const Home = () => {
                                     {/* Image */}
                                     <div className="relative overflow-hidden  rounded-t-3xl">
 
+                                        <div className="absolute top-4 left-4 z-10">
+                                            <FoodTypeBadge foodType={food.food_type} />
+                                        </div>
+
                                         <img
                                             src={`http://127.0.0.1:8000${food.image}`}
                                             alt={food.item_name}
                                             className="w-full h-56 object-cover group-hover:scale-110 transition duration-500"
                                         />
 
-                                        {/* Wishlist Button */}
+                                      
 
                                         <button onClick={(e) => toggleWishlist(e, food.id)}
                                             className={`
@@ -324,7 +326,7 @@ const Home = () => {
         transition-all
         duration-300
         hover:scale-110
-        ${wishlist.includes(food.id)
+        ${wishlist.includes(Number(food.id))
                                                     ? "bg-red-500 text-white"
                                                     : "bg-white/70 text-gray-600 hover:text-red-500"
                                                 }
@@ -332,7 +334,7 @@ const Home = () => {
                                         >
                                             <Heart
                                                 size={22}
-                                                fill={wishlist.includes(food.id) ? "currentColor" : "none"}
+                                                fill={wishlist.includes(Number(food.id)) ? "currentColor" : "none"}
                                             />
                                         </button>
 
@@ -492,18 +494,10 @@ const Home = () => {
 
                                 </Link>
                             ))
-
                         )}
-
-
-
-
                     </div>
-
                 </div>
-
             </section>
-
         </PublicLayout>
     )
 }

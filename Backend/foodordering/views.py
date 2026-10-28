@@ -4,23 +4,31 @@ from rest_framework.decorators import parser_classes
 from django.contrib.auth import authenticate
 from rest_framework.response import Response
 from rest_framework import status
+from accounts.models import *
+from accounts.serializers import *
 from .models import *
 from .serializers import *
 from rest_framework.parsers import MultiPartParser, FormParser
 import random
 from django.conf import settings
-
+from django.contrib.auth.hashers import make_password, check_password
+from rest_framework.permissions import IsAuthenticated, AllowAny
 
 # Create your views here.
 class AdminLoginAPI(APIView):
+    permission_classes = [AllowAny]
+
     def post(self, request):
-        username = request.data.get('username')
+        email = request.data.get('email')
         password = request.data.get('password')
 
-        user = authenticate(username=username, password=password)
+        if not email or not password:
+            return Response({"message": "Email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = authenticate(email=email, password=password)
 
         if user is not None and user.is_staff:
-            return Response({"message":"Login Successful", "username":username}, status=status.HTTP_200_OK)
+            return Response({"message":"Login Successful", "email":email}, status=status.HTTP_200_OK)
         return Response({"message":"Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
     
 
@@ -202,38 +210,6 @@ class RandomFoodDisplay(APIView):
         limited_foods = foods[0:9]
         serializer = FoodSerializer(limited_foods, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
-
-from django.contrib.auth.hashers import make_password, check_password
-
-class RegisterUser(APIView):
-    def post(self, request):
-        first_name = request.data.get('first_name')
-        last_name = request.data.get('last_name')
-        email = request.data.get('email')
-        password = request.data.get('password')
-
-        if User.objects.filter(email=email).exists():
-            return Response({"message": "Email already registered"}, status=status.HTTP_400_BAD_REQUEST)
-        
-        User.objects.create(first_name=first_name, last_name=last_name, email=email, password=make_password(password))
-        return Response({"message": "User Registered successfully"}, status=status.HTTP_201_CREATED)
-    
-
-class LoginUser(APIView):
-    def post(self, request):
-        email = request.data.get('email')
-        password = request.data.get('password')
-
-        try:
-            user = User.objects.get(email=email)
-
-            if check_password(password, user.password):
-                return Response({"message": "Login successfully!", "userId":user.id, "userName":f"{user.first_name} {user.last_name}"}, status=status.HTTP_200_OK)
-            else:
-                return Response({"message": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
-        except User.DoesNotExist:           
-            return Response({"message": "Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
 class FoodDetail(APIView):
@@ -244,21 +220,25 @@ class FoodDetail(APIView):
     
 
 class AddToCart(APIView):
-    def post(self, request):
-        user_id = request.data.get('userId')
-        food_id = request.data.get('foodId')
-        try:
-            user = User.objects.get(id=user_id)
-            food = Food.objects.get(id=food_id)
+    permission_classes = [IsAuthenticated]
 
-            
+    def post(self, request):
+        food_id = request.data.get('food_id')
+        if not food_id:
+            return Response({"message": "Food ID is required."},status=status.HTTP_400_BAD_REQUEST)
+        try:
+            food = get_object_or_404(Food, id=food_id)
+            if not food.is_available:
+                return Response(
+                {"message": "This food is currently unavailable."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
             order, created = Order.objects.get_or_create(
-                user=user,
+                user=request.user,
                 food=food,
                 is_order_placed=False,
                 defaults = {'quantity':1}
             )
-
             if not created:
                 order.quantity += 1
                 order.save()
@@ -269,35 +249,59 @@ class AddToCart(APIView):
         
 
 class GetCartItems(APIView):
-    def get(self, request, user_id):
-        orders = Order.objects.filter(user_id=user_id, is_order_placed=False).select_related('food')
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        orders = Order.objects.filter(user=request.user, is_order_placed=False).select_related('food')
         serializer = CartOrderSerializer(orders, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 
 class UpdateCartQuantity(APIView):
+    permission_classes = [IsAuthenticated]
+
     def put(self, request):
         order_id = request.data.get('orderId')
         quantity = request.data.get('quantity')
+
+        if not order_id or quantity is None:
+            return Response(
+                {"message": "Order ID and quantity are required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         try:
-            order = Order.objects.get(id=order_id, is_order_placed=False)
+            quantity = int(quantity)
+
+            if quantity < 1:
+                return Response(
+                    {"message": "Quantity must be at least 1."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        except (TypeError, ValueError):
+            return Response(
+                {"message": "Please provide a valid quantity."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        
+        try:
+            order = get_object_or_404(Order, id=order_id, user=request.user, is_order_placed=False)
             order.quantity = quantity
-            order.save()
+            order.save(update_fields=["quantity"])
 
             return Response({"message": "Quantity updated successfully"}, status=status.HTTP_200_OK)
         except:           
             return Response({"message": "Something went wrong!"}, status=status.HTTP_404_NOT_FOUND)
         
 class DeleteCartItem(APIView):
-    def delete(self, request, id):
-        try:
-            order = Order.objects.get(id=id, is_order_placed=False)
-            order.delete()
+    permission_classes = [IsAuthenticated]
 
-            return Response({"message": "Item deleted from Cart"}, status=status.HTTP_200_OK)
-        except Exception as e:
-            print(e)           
-            return Response({"message": "Something went wrong!"}, status=status.HTTP_404_NOT_FOUND)
+    def delete(self, request, id):
+        order = get_object_or_404(Order, id=id, user=request.user, is_order_placed=False)
+        order.delete()
+        return Response({"message": "Item deleted from cart successfully"}, status=status.HTTP_200_OK)
         
 
 def make_unique_order_number():
@@ -307,8 +311,10 @@ def make_unique_order_number():
             return num
 
 class PlaceOrder(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
-        user_id = request.data.get('userId')
+        user = request.user
         full_name = request.data.get('fullName')
         phone_number = request.data.get('phone')
         address = request.data.get('address')
@@ -319,7 +325,7 @@ class PlaceOrder(APIView):
         cvv = request.data.get('cvv')
 
         try:            
-            orders = Order.objects.filter(user_id=user_id, is_order_placed=False)
+            orders = Order.objects.filter(user=user, is_order_placed=False)
 
             if not orders.exists():
                 return Response({"message":"Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
@@ -329,13 +335,13 @@ class PlaceOrder(APIView):
             orders.update(order_number=order_number, is_order_placed=True, full_name=full_name,phone_number=phone_number,delivery_address=address)
 
             OrderAddress.objects.create(
-                user_id = user_id,
+                user = user,
                 order_number = order_number,
                 address = address,
             )
 
             PaymentDetail.objects.create(
-                user_id = user_id,
+                user = user,
                 order_number = order_number,
                 payment_mode = payment_mode,
                 card_holder = card_holder if payment_mode == 'online' else None,
@@ -351,13 +357,17 @@ class PlaceOrder(APIView):
         
 
 class UserOrders(APIView):
-    def get(self, request, user_id):
-        orders = OrderAddress.objects.filter(user_id=user_id).order_by('-id')
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        orders = OrderAddress.objects.filter(user=request.user).order_by('-id')
         serializer = MyOrdersListSerializers(orders, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK) 
         
 
 class OrderByOrderNumber(APIView):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request, order_number):
         orders = Order.objects.filter(order_number=order_number, is_order_placed=True).select_related('food')
         serializer = OrderSerializer(orders, many=True)
@@ -610,18 +620,15 @@ from django.db.models.functions import TruncMonth, Coalesce, TruncWeek
 class MonthlySaleSummary(APIView):
 
     def get(self, request):
-        # step - 1: fiter the order who's being placed, group_by them with order_number then making a column replesent quanttity*price of each order.
         orders = (
             Order.objects.filter(is_order_placed=True).values('order_number')
             .annotate(total_price=Coalesce(Sum(F('quantity') * F('food__item_price'),output_field=DecimalField(max_digits=12, decimal_places=2)), Decimal('0.00')))
             )
         
-        # step : 2 => putting order_number and price in dict format
         order_price_map = {
             o['order_number']:o['total_price'] for o in orders
         }
 
-        # step: 3 => Month resolve
         addresses = (
             OrderAddress.objects.filter(order_number__in=order_price_map.keys()).annotate(month=TruncMonth('order_time')).values('month', 'order_number')
         )
@@ -698,33 +705,41 @@ class WeeklyUserRegisteration(APIView):
 
 
 class AddToWishlist(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
-        user_id = request.data.get('user_id')
         food_id = request.data.get('food_id')
-        obj, created = Wishlist.objects.get_or_create(user_id=user_id, food_id=food_id)
+        food = get_object_or_404(Food, id=int(food_id))
+        item, created = Wishlist.objects.get_or_create(user=request.user, food=food)
         if created:
-            return Response({"message":"Added to wishlist"}, status=status.HTTP_201_CREATED)
+            return Response({"message":"Added to wishlist", "food_id": food.id}, status=status.HTTP_201_CREATED)
         else:
-            return Response({"message":"Already in wishlist"}, status=status.HTTP_200_OK)
+            return Response({"message":"Already in wishlist", "food_id": food.id},  status=status.HTTP_200_OK)
         
 
 class RemoveToWishlist(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
-        user_id = request.data.get('user_id')
         food_id = request.data.get('food_id')
         
         try:
-            Wishlist.objects.get(user_id=user_id, food_id=food_id).delete()
+            deleted_count, _ = Wishlist.objects.filter(user=request.user, food_id=int(food_id)).delete()
+
+            if deleted_count == 0:
+                return Response({"message": "Item not found in wishlist"}, status=status.HTTP_404_NOT_FOUND)
             return Response({"message":"Remove to wishlist"}, status=status.HTTP_200_OK)
         except Wishlist.DoesNotExist:
             return Response({"message":"Item not found in wishlist"}, status=status.HTTP_404_NOT_FOUND)
         
 
 class GETWishlist(APIView):
-    def get(self, request, user_id):
-        wishlist_items = Wishlist.objects.filter(user_id=user_id)
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        wishlist_items = Wishlist.objects.filter(user=request.user).select_related("food").order_by("-added_on")
         serializer = WishlistSerializer(wishlist_items, many=True)
-        return Response(serializer.data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
     
 
 class TrackOrders(APIView):
@@ -762,24 +777,54 @@ class CancelOrder(APIView):
     
 
 class AddReview(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request, food_id):
-        user_id = request.data.get('user_id')
-        rating = request.data.get('rating')
-        comment = request.data.get('comment')
+        rating = request.data.get("rating")
+        comment = request.data.get("comment")
 
-        try: 
-            user = User.objects.get(id = user_id)
-            food = Food.objects.get(id = food_id)
-        except(User.DoesNotExist, Food.DoesNotExist):
-            return Response({"message": "User or Food not Found"}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            rating = int(rating)
+        except (TypeError, ValueError):
+            return Response(
+                {"message": "Rating must be a number from 1 to 5"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
-        Review.objects.create(
-            user=user,
+        if rating < 1 or rating > 5:
+            return Response(
+                {"message": "Rating must be between 1 and 5"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not comment or not comment.strip():
+            return Response(
+                {"message": "Please write a comment"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            food = Food.objects.get(id=food_id)
+        except Food.DoesNotExist:
+            return Response(
+                {"message": "Food not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        review = Review.objects.create(
+            user=request.user,
             food=food,
             rating=rating,
-            comment=comment
+            comment=comment.strip()
         )
-        return Response({"message":"Review Submitted"}, status=status.HTTP_201_CREATED)
+
+        return Response(
+            {
+                "message": "Review submitted successfully",
+                "review_id": review.id
+            },
+            status=status.HTTP_201_CREATED
+        )
 
 
 class FoodReview(APIView):
@@ -790,6 +835,7 @@ class FoodReview(APIView):
 
 
 class ReviewEditDelete(APIView):
+    permission_classes = [IsAuthenticated]
 
     def get_object(self, id):
         try:
@@ -798,7 +844,7 @@ class ReviewEditDelete(APIView):
             return None
 
     def delete(self, request, id):
-        review = self.get_object(id)
+        review = self.get_object(id, request.user)
 
         if review is None:
             return Response({"message": "Review not found"}, status=status.HTTP_404_NOT_FOUND)
@@ -807,7 +853,7 @@ class ReviewEditDelete(APIView):
         return Response({"message":"Review delete successfully"}, status=status.HTTP_200_OK)
 
     def put(self, request, id):
-        review = self.get_object(id)
+        review = self.get_object(id, request.user)
 
         if review is None:
             return Response({"message": "Review not found"}, status=status.HTTP_404_NOT_FOUND)

@@ -1,75 +1,65 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import PublicLayout from '../components/PublicLayout'
-import heroBg from "../assets/bg-image1.jpg";
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, } from 'react-router-dom';
 import {
-    ShoppingCart, CircleOff, Ban, Heart
+    ShoppingCart, Ban, Heart
 } from "lucide-react";
 import { toast } from 'react-toastify';
+import axiosInstance from '../utils/axiosInstance';
+import { AuthContext } from '../utils/AuthProvider';
 import { useWishlist } from "../context/WishlistContext";
+import FoodTypeBadge from "../components/FoodTypeBadge";
 
 const Wishlist = () => {
     const [wishlist, setWishlist] = useState([])
-    const { wishlistCount, setWishlistCount } = useWishlist();
+    const { setWishlistCount } = useWishlist();
 
-    const userId = localStorage.getItem('userId');
+    const { isLoggedIn } = useContext(AuthContext);
 
     const fetchWishlist = async () => {
-        if (userId) {
-            const res = await fetch(`http://127.0.0.1:8000/api/wishlist/${userId}`);
-            const data = await res.json();
+        if (!isLoggedIn) {
+            setWishlist([])
+            setWishlistCount(0)
+            return;
+        }
+        try {
+            const response = await axiosInstance.get("/wishlist/");
+            const data = response.data;
             setWishlist(data);
+            setWishlistCount(data.length)
+        } catch (error) {
+            console.error("Failed to fetch wishlist:", error);
+            toast.error(error.response?.data?.message || error.response?.data?.error || "Failed to load wishlist");
         }
     }
 
     const removeFromWishlist = async (e, foodId) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!isLoggedIn) {
+            toast.info("Please log in to use wishlist")
+            return
+        }
         try {
-            const response = await fetch(
-                `http://127.0.0.1:8000/api/wishlist/remove/`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        user_id: userId,
-                        food_id: foodId,
-                    }),
-                }
-            );
+            const response = await axiosInstance.post("wishlist/remove/", { food_id: Number(foodId), });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                toast.error(data.message || "Failed to update wishlist");
-                return;
-            }
-
-            setWishlist((prev) => {
-                let updated;
-
-                if (isWishlisted) {
-                    updated = prev.filter((id) => id !== foodId);
-                    toast.success("Removed from wishlist");
-                    fetchWishlist();
-                } else {
-                    updated = [...prev, foodId];
-                    toast.success("Added to wishlist");
-                }
-
-                setWishlistCount(updated.length);
-
-                return updated;
-            });
+            const updated = wishlist.filter((item) => {
+                const currentFoodId = Number(item.food_id ?? item.food?.id ?? item.id)
+                return currentFoodId != Number(foodId)
+            })
+            setWishlist(updated)
+            setWishlistCount(updated.length)
+            toast.success(response.data.message || "Removed from  wishlist");
         } catch (error) {
-            console.error(error);
-            toast.error("Something went wrong");
+            console.error("Failed to remove wishlist item:", error);
+            toast.error(error.response?.data?.message || error.response?.data?.error || "Failed to update wishlist");
         }
     };
 
     useEffect(() => {
         fetchWishlist()
-    }, [userId]);
+    }, [isLoggedIn]);
 
 
 
@@ -102,16 +92,19 @@ const Wishlist = () => {
                                 </div>
 
                             ) : (
-                                wishlist.map((item, index) => (
+                                wishlist.map((item, id) => (
 
                                     <Link
                                         to={`/food/${item.food_id}`}
-                                        key={item.index}
+                                        key={item.id}
                                         className="bg-white rounded-3xl shadow-md overflow-hidden hover:shadow-2xl transition duration-300 group"
                                     >
 
                                         {/* Image */}
                                         <div className="relative overflow-hidden">
+                                            <div className="absolute top-4 left-4 z-10">
+                                                <FoodTypeBadge foodType={item.food_type} />
+                                            </div>
 
                                             <img
                                                 src={`http://127.0.0.1:8000${item.image}`}
@@ -121,32 +114,14 @@ const Wishlist = () => {
 
                                             {/* Wishlist Button */}
 
-                                            <button onClick={() => removeFromWishlist(item.food_id)}
-                                                className="
-                absolute
-                top-4
-                right-4
-                flex
-                items-center
-                justify-center
-                w-12
-                h-12
-                rounded-full
-                backdrop-blur-lg
-                shadow-xl
-                transition-all
-                duration-300
-                hover:scale-110
-                
-                                                         bg-red-500 
-                                                        bg-white/70 "
+                                            <button
+                                                type="button"
+                                                onClick={(e) => removeFromWishlist(e, item.food_id)}
+                                                className="absolute top-4 right-4 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-red-500 text-white shadow-xl transition-all duration-300 hover:scale-110"
+                                                aria-label={`Remove ${item.item_name} from wishlist`}
                                             >
-                                                <Heart
-                                                    size={22}
-
-                                                />
+                                                <Heart size={22} fill="currentColor" />
                                             </button>
-
                                         </div>
 
                                         {/* Content */}
@@ -158,26 +133,6 @@ const Wishlist = () => {
                                             </h3>
                                             <p className='text-sm '>{item.item_description?.slice(0, 30)}...</p>
 
-                                            {/* Rating + Time
-                                                <div className="flex items-center justify-between mt-4">
-        
-                                                    <div className="flex items-center gap-1 text-yellow-500 font-semibold">
-        
-                                                        <Star size={18} fill="currentColor" />
-                                                        {food.rating}
-        
-                                                    </div>
-        
-                                                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-        
-                                                        <Clock3 size={16} />
-                                                        {food.time}
-        
-                                                    </div>
-        
-                                                </div> */}
-
-                                            {/* Bottom */}
                                             <div className="flex items-center justify-between mt-6">
 
                                                 <span className="text-2xl font-extrabold text-red-500">

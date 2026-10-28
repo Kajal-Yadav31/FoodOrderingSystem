@@ -12,7 +12,7 @@ class FoodSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False)
     class Meta:
         model = Food
-        fields = ['id', 'category', 'category_name', 'item_name', 'item_price', 'item_description', 'image', 'item_quantity', 'is_available']
+        fields = ['id', 'category', 'category_name', 'item_name', 'item_price', 'item_description', 'image', 'item_quantity', 'is_available', 'food_type']
 
 
 class CartOrderSerializer(serializers.ModelSerializer):
@@ -74,10 +74,7 @@ class OrderSerializer(serializers.ModelSerializer):
         return None
     
 
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ['id', 'first_name', 'last_name', 'email', 'reg_date']
+
 
 
 class OrderSummarySerializer(serializers.ModelSerializer):
@@ -110,10 +107,12 @@ class OrderedFoodSerializer(serializers.ModelSerializer):
     item_price = serializers.DecimalField(source='food.item_price', max_digits=10, decimal_places=2)
     image = serializers.ImageField(source='food.image')
     total_price = serializers.SerializerMethodField()
+    food_type = serializers.CharField( source='food.food_type', read_only=True )
+
 
     class Meta:
         model = Order
-        fields = ['item_name', 'item_price', 'image', 'quantity', 'image', 'total_price']
+        fields = ['item_name', 'item_price', 'image', 'quantity', 'image', 'total_price', 'food_type',]
 
     def get_total_price(self, obj):
         return obj.food.item_price * obj.quantity
@@ -139,15 +138,18 @@ class PaymentDetailSerializer(serializers.ModelSerializer):
 
 
 class WishlistSerializer(serializers.ModelSerializer):
-    item_name = serializers.CharField(source='food.item_name')
-    item_price = serializers.DecimalField(source='food.item_price', max_digits=10, decimal_places=2)
-    item_description = serializers.CharField(source='food.item_description')
-    is_available = serializers.CharField(source='food.is_available')
-    image = serializers.ImageField(source='food.image')
+    food_id = serializers.IntegerField(read_only=True)
+
+    item_name = serializers.CharField(source='food.item_name', read_only=True)
+    item_price = serializers.DecimalField(source='food.item_price', max_digits=10, decimal_places=2, read_only=True)
+    item_description = serializers.CharField(source='food.item_description', read_only=True)
+    is_available = serializers.CharField(source='food.is_available', read_only=True)
+    image = serializers.ImageField(source='food.image', read_only=True)
+    food_type = serializers.CharField(source='food.food_type', read_only=True)
 
     class Meta:
         model = Wishlist
-        fields = ['id','food_id','item_name', 'item_price','item_description', 'is_available', 'image']
+        fields = ['id','food_id','item_name', 'item_price','item_description', 'is_available', 'image', 'food_type',]
 
 
 class ReviewSerializer(serializers.ModelSerializer):

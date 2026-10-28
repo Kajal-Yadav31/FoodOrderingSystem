@@ -1,5 +1,5 @@
 from django.db import models
-from foodordering.models import User
+from accounts.models import User
 
 
 class Conversation(models.Model):

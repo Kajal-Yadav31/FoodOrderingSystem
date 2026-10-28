@@ -8,11 +8,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password', 'password2']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'password', 'password2', 'reg_date']
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({"password2": "Password fields didn't match."})
+            raise serializers.ValidationError({"password2": "Password fields didn't maatch."})
         return attrs
 
     def create(self, validated_data):

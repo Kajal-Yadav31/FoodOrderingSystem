@@ -119,20 +119,23 @@ def search_food(action="search", query=None, max_price=None, min_price=None, cat
         
 
 
-def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None):
+def cart(action="get", user=None, food_id=None, quantity=None, order_id=None):
 
-    if user_id is None:
-        return { "status": False, "error": "Authentication is required"}
+    if user is None or not getattr(user, "is_authenticated", False):
+        return {
+            "success": False,
+            "error": "Authentication is required.",
+        }
 
     if action not in {"get", "add", "update", "remove"}:
         return {"success": False, "error": "Invalid cart action."}
 
     if action in {"add", "update"}:
         if ( isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1 ):
-            return {"success": False,"error": "Quantity must be a positive integer."}
+            return {"success": False, "error": "Quantity must be a positive integer."}
         
     if action == "get":
-        orders = list(Order.objects.filter(user_id=user_id, is_order_placed=False).select_related("food"))
+        orders = list(Order.objects.filter(user=user, is_order_placed=False).select_related("food"))
         serializer = CartOrderSerializer(orders, many=True)
         item_count = len(orders)
         total_quantity = sum(order.quantity for order in orders)
@@ -152,7 +155,7 @@ def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None)
         if not food.is_available or food.item_quantity <= 0:
             return { "success": False, "error": f"{food.item_name} is currently unavailable"}
         
-        order = Order.objects.filter(user_id=user_id, food=food, is_order_placed=False).first()
+        order = Order.objects.filter(user=user, food=food, is_order_placed=False).first()
 
         existing_quantity = order.quantity if order else 0
         new_quantity = existing_quantity + quantity
@@ -171,7 +174,7 @@ def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None)
             order.quantity = new_quantity
             order.save(update_fields=["quantity"])
         else:
-            order = Order.objects.create(user_id=user_id, food=food, quantity=quantity, is_order_placed=False) 
+            order = Order.objects.create(user=user, food=food, quantity=quantity, is_order_placed=False) 
       
         return{
             "success": True,
@@ -186,7 +189,7 @@ def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None)
         if isinstance(order_id, bool) or not isinstance(order_id, int):
             return { "success": False, "error": "A valid cart item ID is required." }
         try:
-            order = Order.objects.select_related("food").get( id=order_id, user_id=user_id, is_order_placed=False  )
+            order = Order.objects.select_related("food").get( id=order_id, user=user, is_order_placed=False  )
         except Order.DoesNotExist:
             return {"success": False, "error": "Cart item not found." }
 
@@ -227,7 +230,7 @@ def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None)
         try:
             order = Order.objects.select_related("food").get(
                 id=order_id,
-                user_id=user_id,
+                user=user,
                 is_order_placed=False
             )
         except Order.DoesNotExist:
@@ -247,17 +250,20 @@ def cart(action="get", user_id=None, food_id=None, quantity=None, order_id=None)
 
 
 
-def wishlist(action="get", user_id=None, food_id=None):
+def wishlist(action="get", user=None, food_id=None):
 
-    if user_id is None:
-        return {"success": False, "error": "Authentication is required."}
+    if user is None or not getattr(user, "is_authenticated", False):
+        return {
+            "success": False,
+            "error": "Authentication is required.",
+        }
     
     if action not in {"get", "add", "remove"}:
         return {"success": False, "error": "Invalid wishlist action."}
 
     if action == "get":
         wishlist_items = (
-            Wishlist.objects.filter(user_id=user_id).select_related("food").order_by("-added_on")
+            Wishlist.objects.filter(user=user).select_related("food").order_by("-added_on")
         )
         foods = [item.food for item in wishlist_items]
         serializer = FoodSerializer(foods, many=True)
@@ -272,7 +278,7 @@ def wishlist(action="get", user_id=None, food_id=None):
             food = Food.objects.get(id=food_id)
         except Food.DoesNotExist:
             return {"success": False, "error": "Food item not found."}
-        item, created = Wishlist.objects.get_or_create(user_id=user_id, food=food)
+        item, created = Wishlist.objects.get_or_create(user=user, food=food)
         if not created:
             return {
                 "success": True, 
@@ -291,7 +297,7 @@ def wishlist(action="get", user_id=None, food_id=None):
        
     if action == "remove":
         try:
-            item = Wishlist.objects.get(user_id=user_id, food_id=food_id)
+            item = Wishlist.objects.get(user=user, food_id=food_id)
         except Wishlist.DoesNotExist:
             return {"success": False, "error": "Food item not in your wishlist."}
                 
@@ -306,15 +312,23 @@ def wishlist(action="get", user_id=None, food_id=None):
         
  
 
-def order(action, user_id, order_number=None, limit=10):
+def order(action, user=None, order_number=None, limit=10):
+    print("ORDER FUNCTION HIT")
+    print("USER:", repr(user))
+    print("USER TYPE:", type(user))
+    print("USER PK:", getattr(user, "pk", None))
+    print("IS AUTHENTICATED:", getattr(user, "is_authenticated", None))
 
     allowed_actions = {"get_order_history", "get_order_details", "track_order", "cancel_order"}
     
     if action not in allowed_actions:
         return {"status": "error", "message": "Unsupported order action."}
 
-    if( isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0):
-        return { "status": "error", "message": "A valid authenticated customer is required",}
+    if user is None or not getattr(user, "is_authenticated", False):
+        return {
+            "status": "error",
+            "message": "Authentication is required.",
+        }
 
     if action == "get_order_history":
         try:
@@ -325,14 +339,14 @@ def order(action, user_id, order_number=None, limit=10):
             limit = 10
         limit = max(1, min(limit, 20))
 
-        order_addresses = list(OrderAddress.objects.filter(user_id=user_id).order_by("-order_time", "-id")[:limit])
+        order_addresses = list(OrderAddress.objects.filter(user=user).order_by("-order_time", "-id")[:limit])
 
         if not order_addresses:
             return { "status": "ok", "message": "You don't have any order yet.", "orders": []}
 
         order_numbers = [address.order_number for address in order_addresses if address.order_number]
 
-        food_rows = ( Order.objects.filter(user_id=user_id, order_number__in=order_numbers, is_order_placed=True).select_related("food").order_by("id"))
+        food_rows = ( Order.objects.filter(user=user, order_number__in=order_numbers, is_order_placed=True).select_related("food").order_by("id"))
 
         foods_by_order = defaultdict(list)
 
@@ -366,7 +380,7 @@ def order(action, user_id, order_number=None, limit=10):
 
         with transaction.atomic():
             try:
-                address = ( OrderAddress.objects.select_for_update().get( user_id=user_id, order_number=order_number,))
+                address = ( OrderAddress.objects.select_for_update().get( user=user, order_number=order_number,))
             except OrderAddress.DoesNotExist:
                 return {"status": "not_found", "message": "Order not found.", }
             except OrderAddress.MultipleObjectsReturned:
@@ -380,7 +394,7 @@ def order(action, user_id, order_number=None, limit=10):
             if current_status == "Food Delivered":
                 return { "status": "error", "message": "Delivered orders cannot be cancelled.", "order_number": order_number, "order_status": current_status, }
 
-            sample_order = (Order.objects.filter(user_id=user_id, order_number=order_number, is_order_placed=True,).order_by("id").first())
+            sample_order = (Order.objects.filter(user=user, order_number=order_number, is_order_placed=True,).order_by("id").first())
 
             if sample_order is None:
                 return {"status": "not_found","message": "No placed food items were found for this order."}
@@ -393,7 +407,7 @@ def order(action, user_id, order_number=None, limit=10):
         return {"status": "ok", "message": "Order cancelled successfully.", "order_number": order_number, "order_status": "Order Cancelled", }
 
     try:
-        address = ( OrderAddress.objects.get(user_id=user_id,order_number=order_number,))
+        address = ( OrderAddress.objects.get(user=user,order_number=order_number,))
     except OrderAddress.DoesNotExist:
         return {"status": "not_found", "message": "Order not found.",}
 
@@ -403,7 +417,7 @@ def order(action, user_id, order_number=None, limit=10):
 
     if action == "get_order_details":
 
-        food_rows = list(Order.objects.filter(user_id=user_id,order_number=order_number,is_order_placed=True,).select_related("food").order_by("id"))
+        food_rows = list(Order.objects.filter(user=user,order_number=order_number,is_order_placed=True,).select_related("food").order_by("id"))
 
         if not food_rows:
             return {"status": "not_found","message": "No placed food items were found for this order."}
@@ -447,12 +461,12 @@ def order(action, user_id, order_number=None, limit=10):
 
     if action == "track_order":
 
-        has_placed_items = Order.objects.filter(user_id=user_id,order_number=order_number,is_order_placed=True,).exists()
+        has_placed_items = Order.objects.filter(user=user,order_number=order_number,is_order_placed=True,).exists()
 
         if not has_placed_items:
             return {"status": "not_found","message": "No placed food items were found for this order." }
 
-        tracking_entries = (FoodTracking.objects.filter(order__user_id=user_id,order__order_number=order_number,order__is_order_placed=True,).order_by("status_time", "id"))
+        tracking_entries = (FoodTracking.objects.filter(order__user=user,order__order_number=order_number,order__is_order_placed=True,).order_by("status_time", "id"))
 
         tracking_data = [
             {

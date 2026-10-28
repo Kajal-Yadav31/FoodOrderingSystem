@@ -22,8 +22,8 @@ llm = ChatGroq(
 MAX_TOOL_ROUNDS = 5
 
 
-def run_langchain_food_agent(user_message, conversation_id, user_id):
-    conversation = Conversation.objects.get(id=conversation_id,user_id=user_id,)
+def run_langchain_food_agent(request, user_message, conversation_id, user):
+    conversation = Conversation.objects.get(id=conversation_id,user=user,)
 
     messages = [SystemMessage(content=FOOD_SYSTEM_PROMPT)]
 
@@ -33,7 +33,7 @@ def run_langchain_food_agent(user_message, conversation_id, user_id):
         elif message.role == "assistant":
             messages.append(AIMessage(content=message.content))
 
-    tools = build_food_tools(user_id)
+    tools = build_food_tools(user=request.user)
     tool_map = {tool.name: tool for tool in tools}
 
     llm_with_tools = llm.bind_tools(tools)

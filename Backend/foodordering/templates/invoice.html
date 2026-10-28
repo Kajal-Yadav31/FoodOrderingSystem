@@ -224,24 +224,51 @@
 
                             <td class="p-5">
 
-                                <div class="flex items-center gap-4">
+                                
+<div class="flex items-center gap-4">
 
-                                    <img src="{{ item.food.image.url }}" alt="{{ item.food.item_name }}"
-                                        class="w-20 h-20 object-cover rounded-2xl">
+    <!-- Food Image -->
+    <div class="relative flex-shrink-0">
 
-                                    <div>
+        <img
+            src="{{ item.food.image.url }}"
+            alt="{{ item.food.item_name }}"
+            class="w-20 h-20 object-cover rounded-2xl"
+        >
 
-                                        <h3 class="text-lg font-bold text-gray-800">
-                                            {{ item.food.item_name }}
-                                        </h3>
+        <!-- Veg Tag -->
+        {% if item.food.food_type == "veg" %}
+            <span class="absolute -top-3 -left-3 inline-flex items-center gap-1
+                         px-2 py-1 text-[10px] font-bold text-green-700
+                         bg-green-100 rounded-full border border-green-300 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-green-600"></span>
+                Veg
+            </span>
 
-                                        <p class="text-gray-500 text-sm mt-1">
-                                            {{ item.food.item_description }}
-                                        </p>
+        <!-- Non-Veg Tag -->
+        {% elif item.food.food_type == "non_veg" %}
+            <span class="absolute -top-3 -left-3 inline-flex items-center gap-1
+                         px-2 py-1 text-[10px] font-bold text-red-700
+                         bg-red-100 rounded-full border border-red-300 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                Non-Veg
+            </span>
+        {% endif %}
 
-                                    </div>
+    </div>
 
-                                </div>
+    <div>
+        <h3 class="text-lg font-bold text-gray-800">
+            {{ item.food.item_name }}
+        </h3>
+
+        <p class="text-gray-500 text-sm mt-1">
+            {{ item.food.item_description }}
+        </p>
+    </div>
+
+</div>
+
 
                             </td>
 

@@ -9,12 +9,12 @@ from .tools import (
 )
 
 
-def build_food_tools(user_id: int):
+def build_food_tools(user):
     """
     Build tools for one authenticated customer.
-    user_id is captures from trusted backend context. It is not part of any tool's LLM-visible arguments.
+    user is captures from trusted backend context. It is not part of any tool's LLM-visible arguments.
     """
-    if (isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0):
+    if user is None or not getattr(user, "is_authenticated", False):
         raise ValueError("A valid authenticated user is required.")
 
     @tool
@@ -43,7 +43,7 @@ def build_food_tools(user_id: int):
         """View or modify the authenticated customer's shopping cart.
         Use a real food ID to add an item and a cart row ID to update
         or remove an item. Never place an order merely by adding to cart."""
-        result = _cart(user_id=user_id, action=action, food_id=food_id, quantity=quantity, order_id=order_id,)
+        result = _cart(user=user, action=action, food_id=food_id, quantity=quantity, order_id=order_id,)
         return json.dumps(result, default=str)
 
 
@@ -54,12 +54,12 @@ def build_food_tools(user_id: int):
     ) -> str:
         """View or modify the authenticated customer's wishlist.
         Use a real food ID when adding or removing an item."""
-        result = _wishlist(user_id=user_id, action=action, food_id=food_id,)
-        return json.dump(result, default=str)
+        result = _wishlist(user=user, action=action, food_id=food_id,)
+        return json.dumps(result, default=str)
 
     @tool
     def order(
-        action: Literal["get_order_history", "get_order_details", "track_ordder", "cancel_order"],
+        action: Literal["get_order_history", "get_order_details", "track_order", "cancel_order"],
         order_number: Optional[str] = None,
         limit: int = 10,
     ) -> str:
@@ -67,7 +67,7 @@ def build_food_tools(user_id: int):
         track an order, or cancel an eligible order. Use the exact
         order number for details, tracking, and cancellation.
         This tool does not process payments or refunds."""
-        result = _order(user_id=user_id, action=action, order_number=order_number, limit=limit,)
+        result = _order(user=user, action=action, order_number=order_number, limit=limit,)
         return json.dumps(result, default=str)
     
     return [search_food, cart, wishlist, order]

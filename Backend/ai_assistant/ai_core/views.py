@@ -4,76 +4,91 @@ from rest_framework.permissions import IsAuthenticated
 from ..models import Conversation, Message
 from .agents import run_food_agent
 from rest_framework import status
-from foodordering.models import User
+from accounts.models import User
 import json
 from decimal import Decimal
 from .langchain_agent import run_langchain_food_agent
 
 
+
+def make_json_serializable(value):
+    if isinstance(value, Decimal):
+        return float(value)
+
+    if isinstance(value, dict):
+        return {
+            key: make_json_serializable(item)
+            for key, item in value.items()
+        }
+
+    if isinstance(value, list):
+        return [make_json_serializable(item) for item in value]
+
+    if isinstance(value, tuple):
+        return [make_json_serializable(item) for item in value]
+
+    return value
+
+
+
 class AIAssistantView(APIView):
-    # permission_classes = [IsAuthenticated]
+   
+    permission_classes = [IsAuthenticated]
     
     def get(self, request):
-        conversation_id = request.query_params.get("conversation_id")
-        user_id = request.query_params.get("user_id")
+        user = request.user
 
-        if not conversation_id:
-            return Response({"error": "conversation_id is required"},status=status.HTTP_400_BAD_REQUEST)
-        try:
-            user = User.objects.get(id=user_id)
-        except user.DoesNotExist:
-             return Response({"error": "Invalid user"},status=status.HTTP_401_UNAUTHORIZED)
-        try:
-            conversation = Conversation.objects.get(id=conversation_id,user=user)
-        except Conversation.DoesNotExist:
-            return Response({"error": "Conversation not found"},
-                status=status.HTTP_404_NOT_FOUND)
-        messages = Message.objects.filter(conversation=conversation).order_by("create_at")
+        conversation = (Conversation.objects.filter(user=user, is_active=True).order_by("-created_at").first())
+
+        if conversation is None:
+            conversation = Conversation.objects.create(user=user, is_active=True)
+
+        messages = (Message.objects.filter(conversation=conversation).order_by("create_at"))
+
         message_data = [
             {
-                "id": message.id,
-                "role": message.role,
-                "content": message.content,
-                "food_data": message.food_data
+                "id": msg.id,
+                "role": msg.role,
+                "content": msg.content,
+                "food_data": msg.food_data,
             }
-            for message in messages
+            for msg in messages
         ]
-        return Response({"conversation_id": conversation.id, "messages": message_data})
+        return Response({"conversation_id": conversation.id, "messages": message_data}, status=status.HTTP_200_OK)
 
 
     def post(self, request):
         user_message = request.data.get("message")
-        conversation_id = request.data.get("conversation_id")
-        user_id = request.data.get("user_id")
+        user = request.user
 
         if  not user_message:
             return Response({"error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
 
         user_message = str(user_message).strip()
+
+        if not user_message:
+            return Response({"error": "message is required"}, status=status.HTTP_400_BAD_REQUEST)
+        
         if len(user_message) > 1000:
             return Response({"error": "Your message is too long, Please keep it under 1000 characters"}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            user = User.objects.get(id=user_id)
-        except User.DoesNotExist:
-            return Response({"error": "Invalid user"}, status=status.HTTP_401_UNAUTHORIZED)
-        if not conversation_id:
-            conversation = Conversation.objects.create(user=user)
-        else:
-            try:
-                conversation = Conversation.objects.get( id=conversation_id, user=user )
-            except Conversation.DoesNotExist:
-                return Response( {"error": "Conversation not found"}, status=status.HTTP_404_NOT_FOUND )
+        
+        conversation = (Conversation.objects.filter(user=user, is_active=True).order_by("-created_at").first())
+
+        if conversation is None:
+            conversation = Conversation.objects.create(user=user, is_active=True)
 
         Message.objects.create(conversation=conversation, role="user", content=user_message )
 
-        agent_result = run_food_agent(user_message=user_message, conversation_id=conversation.id, user_id=user.id,)
+        agent_result = run_food_agent(user_message=user_message, conversation_id=conversation.id, user=user,)
 
-        # agent_result = run_langchain_food_agent(user_message=user_message, conversation_id=conversation_id, user_id=request.user.id,)
+        # agent_result = run_langchain_food_agent(user_message=user_message, conversation_id=conversation.id, user=user,)
 
         reply = agent_result.get("reply", "I couldn't process your request")
         foods = agent_result.get("foods", [])
 
+        foods = make_json_serializable(foods)
+
         Message.objects.create(conversation=conversation, role="assistant", content=reply, food_data=foods )
 
-        return Response({ "reply": reply, "foods": foods, "conversation_id": conversation.id })
+        return Response({ "reply": reply, "foods": foods, "conversation_id": conversation.id }, status=status.HTTP_200_OK)
         
