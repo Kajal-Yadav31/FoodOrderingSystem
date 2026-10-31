@@ -180,7 +180,46 @@ FOOD_TOOLS = [
             "required": ["action"],
         },
     },
+},
+ {
+    "type": "function",
+    "function": {
+        "name": "search_knowledge_base",
+        "description": (
+            "Search the Food Online customer-support knowledge base for "
+            "documented information about refund eligibility, refund review "
+            "timelines, order cancellation, delivery delays, food quality "
+            "complaints, missing or incorrect food, and customer-support FAQs. "
+            "Use this tool when the customer asks about Food Online policies "
+            "or procedures that require accurate documentation. "
+            "Do not use it for live order status, current refund status, "
+            "cart operations, wishlist operations, placing orders, or other "
+            "actions that require backend tools. "
+            "Do not use it for unrelated questions such as writing code, "
+            " general programming, mathematics, or general "
+            "knowledge. For unrelated questions, politely explain that you "
+            "are the Food Online assistant and can help with food ordering "
+            "and Food Online support."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": (
+                        "A specific search query about a Food Online policy "
+                        "or support procedure. Include the customer's actual "
+                        "issue and relevant details, for example "
+                        "'refund eligibility for a cancelled order' or "
+                        "'reporting a missing food item after delivery'."
+                    )
+                }
+            },
+            "required": ["query"]
+        }
+    }
 }
+
 ]
 
 

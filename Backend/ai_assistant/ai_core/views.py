@@ -4,8 +4,6 @@ from rest_framework.permissions import IsAuthenticated
 from ..models import Conversation, Message
 from .agents import run_food_agent
 from rest_framework import status
-from accounts.models import User
-import json
 from decimal import Decimal
 from .langchain_agent import run_langchain_food_agent
 

@@ -129,12 +129,16 @@ def run_food_agent(user_message, conversation_id, user):
                     logger.info("Executing tool: %s", tool_name)
                     logger.info("Tool input: %r", tool_input)
                     logger.info("Authenticated user: %s", getattr(user, "is_authenticated", False),)
+                    
                     try:
+                        AgentLog.objects.create(conversation=conv, event_type="tool_call", message=f"Calling tool {tool_name} with {tool_input}")
                         result = execute_tool(
                             tool_name=tool_name,
                             tool_input=tool_input,
                             user=user,
                         )
+                        AgentLog.objects.create(conversation=conv, event_type="tool_result", message=f"{tool_name} returned : {str(result)[:200]}")
+
 
                         logger.warning( "TOOL DEBUG | name=%s | user_id=%s | authenticated=%s | result=%r", tool_name, getattr(user, "pk", None), getattr(user, "is_authenticated", False), result, )
 
@@ -196,7 +200,8 @@ def run_food_agent(user_message, conversation_id, user):
                 })
 
             continue
-        
+
+        AgentLog.objects.create(conversation=conv, event_type="final", message=assistant_message.content)
         reply = assistant_message.content
         if not reply:
             reply = "I couldn't generate a response just now, Please try again"

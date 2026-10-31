@@ -5,6 +5,7 @@ from django.db.models import Avg, Q
 from foodordering.models import Food, Review, Wishlist, Order, OrderAddress, FoodTracking
 from decimal import Decimal, InvalidOperation
 from foodordering.serializers import CartOrderSerializer, FoodSerializer
+from .rag import search_knowledge_base as rag_search
 
 
 def search_food(action="search", query=None, max_price=None, min_price=None, category=None, food_type=None, food_id=None, limit=10):
@@ -498,3 +499,8 @@ def order(action, user=None, order_number=None, limit=10):
         "status": "error",
         "message": "Unable to process this order action.",
     }
+
+
+def search_knowledge_base(query):
+    result = rag_search(query)
+    return {"result": result}

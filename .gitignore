@@ -186,4 +186,7 @@ psd
 thumb
 sketch
 
+# ChromaDB persistent storage
+backend/ai_assistant/chroma_db/
+
 # End of https://www.toptal.com/developers/gitignore/api/django,react

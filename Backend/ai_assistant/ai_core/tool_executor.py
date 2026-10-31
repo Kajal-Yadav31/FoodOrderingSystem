@@ -1,4 +1,6 @@
 from .tools import search_food, cart, wishlist, order
+
+from .rag import search_knowledge_base
     
 
 
@@ -68,6 +70,10 @@ def execute_tool(tool_name, tool_input, user):
                 "message": "Invalid order action."
             }
         return order(user=user, **tool_input)
+
+
+    if tool_name == "search_knowledge_base":
+        return search_knowledge_base(tool_input["query"])
 
     return {"status": "error", "message": "Unknown tool requested."}
 
