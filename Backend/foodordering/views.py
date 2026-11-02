@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.decorators import parser_classes
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, login
 from rest_framework.response import Response
 from rest_framework import status
 from accounts.models import *
@@ -28,6 +28,7 @@ class AdminLoginAPI(APIView):
         user = authenticate(email=email, password=password)
 
         if user is not None and user.is_staff:
+            login(request, user)
             return Response({"message":"Login Successful", "email":email}, status=status.HTTP_200_OK)
         return Response({"message":"Invalid Credentials"}, status=status.HTTP_401_UNAUTHORIZED)
     

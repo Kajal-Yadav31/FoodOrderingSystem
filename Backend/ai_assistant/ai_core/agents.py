@@ -9,6 +9,7 @@ from .tool_executor import execute_tool
 from .tool_schemas import FOOD_TOOLS
 from .prompts import FOOD_SYSTEM_PROMPT
 from ..models import Conversation, Message, AgentLog
+from ..ai_core.event_queue import *
 
 
 logger = logging.getLogger(__name__)
@@ -21,19 +22,39 @@ groq_model = settings.GROQ_MODEL
 MAX_TOOL_ROUNDS = 5
 
 
+
 def run_food_agent(user_message, conversation_id, user):
+    try:
+        return _run_food_agent(user_message, conversation_id, user)
+    finally:
+        publish(conversation_id, DONE)
+
+
+def _run_food_agent(user_message, conversation_id, user):
     try: 
         conv = Conversation.objects.get(id=conversation_id, user=user)
     except Conversation.DoesNotExist:
         return {"reply": "I couldn't access this conversation. Please start a new one", "foods": []}
 
-    conversation_messages = []
-    for message in conv.messages.order_by("create_at"):
-        if message.role in ("user", "assistant"):
-            conversation_messages.append({
-                "role": message.role,
-                "content": message.content
-            })
+    publish(conversation_id, {
+        "type": "message",
+        "role": "user",
+        "message": user_message
+    })
+
+    recent_messages = list(
+        conv.messages
+        .filter(role__in=["user", "assistant"])
+        .order_by("-create_at", "-id")[:8]
+        )
+    recent_messages.reverse()
+    conversation_messages = [
+        {
+            "role": message.role,
+            "content": message.content
+        }
+        for message in recent_messages
+    ]
 
     food_results = []
     tool_rounds = 0
@@ -52,34 +73,34 @@ def run_food_agent(user_message, conversation_id, user):
             tools=FOOD_TOOLS,
             tool_choice="auto",
             parallel_tool_calls=False,
-            max_tokens=1024,
+            max_tokens=512,
             )
         except BadRequestError:
-            logger.exception("Groq rejected the food assistant request")
             return {
                 "reply": "I couldn't process that request. Please try asking in a different way.",
                 "foods": [],
             }
         except Exception:
-            logger.exception("Food assistant provider request failed")
             return {
                 "reply": "I'm having trouble checking the menu right now.Please try again shortly.",
                 "foods": [],
             }
         assistant_message = response.choices[0].message
 
-        logger.warning(
-                "GROQ RESPONSE: content=%r tool_calls=%r",
-                response.choices[0].message.content,
-                response.choices[0].message.tool_calls,
-            )
         if assistant_message.tool_calls:
             if tool_rounds >= MAX_TOOL_ROUNDS:
-                 logger.warning(
-                    "MODEL TOOL: %s | RAW ARGUMENTS: %s",
-                    tool_call.function.name,
-                    tool_call.function.arguments,
+                logger.warning(
+                    "Food assistant exceeded its tool-round limit. "
+                    "Requested tools: %s",
+                    [
+                        call.function.name
+                        for call in assistant_message.tool_calls
+                    ],
                 )
+                return {
+                    "reply": "I couldn't complete that operation. Please try again.",
+                    "foods": food_results,
+                }
             tool_rounds += 1
             conversation_messages.append({
                 "role": "assistant",
@@ -126,30 +147,33 @@ def run_food_agent(user_message, conversation_id, user):
                         tool_name,
                         tool_input,
                     )
-                    logger.info("Executing tool: %s", tool_name)
-                    logger.info("Tool input: %r", tool_input)
-                    logger.info("Authenticated user: %s", getattr(user, "is_authenticated", False),)
                     
                     try:
                         AgentLog.objects.create(conversation=conv, event_type="tool_call", message=f"Calling tool {tool_name} with {tool_input}")
+
+                        publish(conversation_id, {
+                            "type": "tool_call",
+                            "message": f"Calling tool {tool_name} with {tool_input}"
+                        })
+
                         result = execute_tool(
                             tool_name=tool_name,
                             tool_input=tool_input,
                             user=user,
                         )
+
                         AgentLog.objects.create(conversation=conv, event_type="tool_result", message=f"{tool_name} returned : {str(result)[:200]}")
+
+                        publish(conversation_id, {
+                            "type": "tool_result",
+                            "message": f"{tool_name} returned: {str(result)[:200]}"
+                        })
 
 
                         logger.warning( "TOOL DEBUG | name=%s | user_id=%s | authenticated=%s | result=%r", tool_name, getattr(user, "pk", None), getattr(user, "is_authenticated", False), result, )
 
                         logger.info("Tool result: %r", result)
 
-                        logger.warning(
-                            "ORDER RESULT: %r | order_function=%s | file=%s",
-                            result,
-                            order.__module__,
-                            order.__code__.co_filename,
-                        )
 
                         if tool_name == "search_food":
                             if isinstance(result, dict):
@@ -201,11 +225,16 @@ def run_food_agent(user_message, conversation_id, user):
 
             continue
 
-        AgentLog.objects.create(conversation=conv, event_type="final", message=assistant_message.content)
-        reply = assistant_message.content
-        if not reply:
-            reply = "I couldn't generate a response just now, Please try again"
+        final_reply = assistant_message.content or "I couldn't generate a response just now. Please try again." 
+        
+        AgentLog.objects.create(conversation=conv, event_type="final", message=final_reply)
+
+        publish(conversation_id, {
+            "type": "final",
+            "message": final_reply
+        })
+        
         return {
-            "reply": reply,
+            "reply": final_reply,
             "foods": food_results
         }
