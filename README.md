@@ -1,4 +1,4 @@
-<img width="1896" height="865" alt="RegisteredUser" src="https://github.com/user-attachments/assets/03699c8e-5c44-442c-914a-56ed7f6ca4c7" /><img width="1920" height="1957" alt="ChangePasswordPage" src="https://github.com/user-attachments/assets/71e334be-49ad-4043-8d67-b5e43d656b3c" /><img width="1920" height="1652" alt="UserLoginPage" src="https://github.com/user-attachments/assets/f62b011e-c341-407e-a9ed-69d726f8564b" /><img width="1920" height="2556" alt="FoodDetailPage" src="https://github.com/user-attachments/assets/99cf5604-609e-4c5b-b4cc-f94b1034596f" /># 🍔 Food Online – AI-Powered Food Ordering Platform
+ 🍔 Food Online – AI-Powered Food Ordering Platform
 
 A full-stack food ordering application enhanced with **Generative AI, tool-calling agents, and Retrieval-Augmented Generation (RAG)**.
 
