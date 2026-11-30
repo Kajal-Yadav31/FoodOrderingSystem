@@ -1,4 +1,4 @@
-# 🍔 Food Online – AI-Powered Food Ordering Platform
+<img width="1896" height="865" alt="RegisteredUser" src="https://github.com/user-attachments/assets/03699c8e-5c44-442c-914a-56ed7f6ca4c7" /><img width="1920" height="1957" alt="ChangePasswordPage" src="https://github.com/user-attachments/assets/71e334be-49ad-4043-8d67-b5e43d656b3c" /><img width="1920" height="1652" alt="UserLoginPage" src="https://github.com/user-attachments/assets/f62b011e-c341-407e-a9ed-69d726f8564b" /><img width="1920" height="2556" alt="FoodDetailPage" src="https://github.com/user-attachments/assets/99cf5604-609e-4c5b-b4cc-f94b1034596f" /># 🍔 Food Online – AI-Powered Food Ordering Platform
 
 A full-stack food ordering application enhanced with **Generative AI, tool-calling agents, and Retrieval-Augmented Generation (RAG)**.
 
@@ -30,46 +30,48 @@ Rather than building an isolated chatbot, the goal was to integrate AI capabilit
 
 ### 1. Customer Application
 
+
 **Home Page and Food Menu**
+<img width="1920" height="3546" alt="HomePage" src="https://github.com/user-attachments/assets/dd3fc34d-1ae4-4266-902b-c0cef60c03d9" />
+<img width="1920" height="2758" alt="MenuSearchPage" src="https://github.com/user-attachments/assets/efcc327b-5764-4f4e-a03e-e9877dfafca8" />
 
-
-
-
+** AI Assistant Feature and Admin Ai-Assistant Monitoring**
+<img width="1920" height="1366" alt="ai-assistant" src="https://github.com/user-attachments/assets/88bf5d63-369d-4d17-927a-bd55ec5ecfa0" />
+<img width="1920" height="1366" alt="Ai-assistantPage" src="https://github.com/user-attachments/assets/06d92ae6-ed26-4a59-8721-a77ec029170b" />
+<img width="1920" height="1028" alt="admin-agent-logs" src="https://github.com/user-attachments/assets/d7194153-4abd-4def-99f9-068ddc24d39d" />
+<img width="1920" height="1247" alt="admin-agent-logs-conv" src="https://github.com/user-attachments/assets/59dda9d4-e504-4492-8708-99c4ffed4a70" />
 
 **Food Details**
+<img width="1920" height="2556" alt="FoodDetailPage" src="https://github.com/user-attachments/assets/4bc9f441-7be5-4a8d-b9e3-c9918588b5ad" />
+
+**Cart, Wishlist and Checkout **
+
+<img width="1920" height="1662" alt="CartPage" src="https://github.com/user-attachments/assets/1d93f78b-494b-440e-909f-fa61c290f442" />
+<img width="1920" height="2482" alt="WishlistPage" src="https://github.com/user-attachments/assets/8b7d3b0c-e564-4f2c-bdd6-b7bc74176466" />
 
 
 
-**Cart and Checkout**
+**Order Functionality**
+<img width="1920" height="1988" alt="OrderDetailPage" src="https://github.com/user-attachments/assets/94a48b5c-47c6-4219-8fc4-fa8b9ee3b1bb" />
+<img width="1920" height="2155" alt="InvoicePage" src="https://github.com/user-attachments/assets/ff451352-7b5f-4575-94e2-54108cb0a223" />
+
+<img width="1920" height="1597" alt="OrderTrackingPage" src="https://github.com/user-attachments/assets/a2f274d0-96ea-469a-9ebb-66c3a783b010" />
 
 
-
-**Order Tracking and Order History**
-
-
-
-### 2. Admin Dashboard
-
-**Admin Login and Dashboard**
+### 2. Authentication
+<img width="1920" height="1777" alt="UserRegisterationPage" src="https://github.com/user-attachments/assets/bb15db33-d117-4f9e-b883-4de329748cb4" />
+<img width="1920" height="1652" alt="UserLoginPage" src="https://github.com/user-attachments/assets/48dca45c-6072-4ddc-b783-9511cf2e43c3" />
+<img width="1920" height="1827" alt="UserProfilePage" src="https://github.com/user-attachments/assets/edf63783-491f-45af-93a5-8a24512e3f7c" />
+<img width="1920" height="1957" alt="ChangePasswordPage" src="https://github.com/user-attachments/assets/551243a4-dd9b-423a-a833-aff34d9981dd" />
 
 
+### 3. Admin Dashboard
 
-**Order Management**
-
-
-
-**Food Management**
-
-
-### 3. AI Assistant, RAG and Monitoring
-
-Add your actual screenshots here:
-
-- AI Food Assistant – natural-language conversations and food search.
-- RAG Assistant – knowledge-based question answering.
-- Admin AI Monitoring – real-time agent events and tool execution logs.
-
----
+<img width="1920" height="1446" alt="AdminLoginPage" src="https://github.com/user-attachments/assets/636c3c35-b70a-4abc-9fe3-ac325f6daf8c" />
+<img width="1920" height="3177" alt="AdminDashboardPage" src="https://github.com/user-attachments/assets/e372700f-7056-4601-b117-d1c9aab1be2e" />
+<img width="1896" height="855" alt="AddCategoryPage" src="https://github.com/user-attachments/assets/1941e097-3a83-4b06-ae4b-f473b27582b7" />
+<img width="1920" height="1420" alt="AddFoodItemPage" src="https://github.com/user-attachments/assets/c4bb81bb-9f24-413a-992d-c594776566b7" />
+<img width="1896" height="865" alt="RegisteredUser" src="https://github.com/user-attachments/assets/0741b53b-8000-41ab-948a-07c65355115e" />
 
 ## 🤖 AI Food Assistant
 
