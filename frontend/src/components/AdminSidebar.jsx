@@ -272,6 +272,15 @@ const AdminSidebar = () => {
                     <span className="hidden md:block">Manage Reviews</span>
                 </Link>
 
+                <Link
+                    to="/admin/agent-logs"
+                    title="agent-log-view"
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-900 transition"
+                >
+                    <FaFileAlt className="text-xl md:text-base" />
+                    <span className="hidden md:block">View AgentLogs</span>
+                </Link>
+
                 {/* Logout */}
                 <Link
                     to="/logout"

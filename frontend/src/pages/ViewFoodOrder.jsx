@@ -4,9 +4,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
     FaClipboardList,
-    FaUser,
-    FaMapMarkerAlt,
-    FaClock,
     FaTruck,
 } from "react-icons/fa";
 

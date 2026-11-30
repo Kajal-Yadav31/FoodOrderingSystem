@@ -41,6 +41,8 @@ import ManageReviews from "./pages/ManageReviews";
 import AuthProvider from "./utils/AuthProvider";
 import AdminRoute from "./utils/AdminRoute";
 import AIAssistant from "./AI-service/AIAssistant";
+import AgentLog from "./AI-service/AgentLog";
+import AgentLogDetail from "./AI-service/AgentLogDetail";
 
 function App() {
 
@@ -104,6 +106,9 @@ function App() {
 
 
               <Route path="/ai-assistant" element={<AIAssistant></AIAssistant>}></Route>
+
+              <Route path="/admin/agent-logs" element={<AgentLog></AgentLog>}></Route>
+              <Route path="/admin/agent-logs/:conversation_id" element={<AgentLogDetail></AgentLogDetail>}></Route>
 
             </Routes>
           </BrowserRouter>
