@@ -32,51 +32,34 @@ Rather than building an isolated chatbot, the goal was to integrate AI capabilit
 
 **Home Page and Food Menu**
 
-<img width="1920" alt="Home Page" src="https://github.com/user-attachments/assets/4c3f82cd-2816-4d76-a935-9df7908ad80a" />
 
-<img width="1920" alt="Food Menu" src="https://github.com/user-attachments/assets/1b67a6f1-7742-443d-9f06-5ec66f7bb8c5" />
+
+
 
 **Food Details**
 
-<img width="1920" alt="Food Details" src="https://github.com/user-attachments/assets/269eb9c2-6502-412e-a839-e70a617bc259" />
+
 
 **Cart and Checkout**
 
-<img width="1920" alt="Payment Page" src="https://github.com/user-attachments/assets/1f16dede-b26c-4371-9d11-2cec648aae52" />
 
-<img width="1920" alt="Cart Page" src="https://github.com/user-attachments/assets/a0b74de0-44ba-404b-a952-671626d2e9cd" />
 
 **Order Tracking and Order History**
 
-<img width="1920" alt="Track Order" src="https://github.com/user-attachments/assets/c902226a-a691-4844-9e26-f9356eb28c0f" />
 
-<img width="1920" alt="My Orders" src="https://github.com/user-attachments/assets/678b05fe-2995-4c3a-acc1-b1eccb660168" />
 
 ### 2. Admin Dashboard
 
 **Admin Login and Dashboard**
 
-<img width="1920" alt="Admin Login" src="https://github.com/user-attachments/assets/6117a4d3-498c-47a3-9b01-03f5403ac5e9" />
 
-<img width="1920" alt="Admin Dashboard" src="https://github.com/user-attachments/assets/e3f777e5-f2a0-4e96-8606-cce71dc134ca" />
 
 **Order Management**
 
-<img width="1920" alt="Order Details" src="https://github.com/user-attachments/assets/a7244435-f013-4187-996a-ba981b666b9e" />
 
-<img width="1920" alt="Unconfirmed Orders" src="https://github.com/user-attachments/assets/3627bbc6-2bb5-4545-882f-f9c1c532cb34" />
-
-<img width="1920" alt="All Orders" src="https://github.com/user-attachments/assets/f9f1522e-a3ce-4430-8e89-8593091fd09f" />
 
 **Food Management**
 
-<img width="1920" alt="Add Category" src="https://github.com/user-attachments/assets/377faa55-1a71-4fe0-ab6a-617b2c2358f8" />
-
-<img width="1920" alt="Add Food" src="https://github.com/user-attachments/assets/a16dbb96-1dec-4f23-9a5b-7715eb6ad58c" />
-
-<img width="1920" alt="Manage Food" src="https://github.com/user-attachments/assets/0021ae78-0dd7-42e6-872e-0e0b94177f43" />
-
-<img width="1920" alt="Edit Food" src="https://github.com/user-attachments/assets/9aba50ef-270e-4198-a20d-218c200ab92e" />
 
 ### 3. AI Assistant, RAG and Monitoring
 
